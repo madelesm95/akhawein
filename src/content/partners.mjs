@@ -2,6 +2,19 @@ const saif = { ar: 'قطاع سيف للتدريب والتطوير والاست
 
 export const protocols = [
   {
+    id: 'afghani',
+    featured: true,
+    image: 'afghani-protocol',
+    icon: 'handshake',
+    kind: { ar: 'بروتوكول تعاون', en: 'Cooperation protocol' },
+    title: { ar: 'بروتوكول تعاون لإعادة تشغيل دار أخوين', en: 'Protocol to reopen Akhawein House' },
+    meta: { ar: '١٥ نوفمبر ٢٠٢٦', en: '15 November 2026' },
+    text: {
+      ar: 'وقّعت جمعية أخوين الخيرية برئاسة الأستاذة هدى إسماعيل، رئيس مجلس الإدارة، بروتوكول تعاون مشترك مع جمعية جمال الدين الأفغاني برئاسة الدكتور عز الدين أحمد فرغل، رئيس مجلس الإدارة ورئيس الاتحاد الإقليمي للجمعيات والمؤسسات بالقاهرة، وبحضور الأستاذة عزة عبد المنعم، عضو مجلس إدارة الاتحاد الإقليمي ورئيس لجنة الإعلام بالمجلس، لرفع كفاءة وإعادة تشغيل مبنى دار أخوين بشارع الثورة، مصر الجديدة.',
+      en: 'Akhawein Charity, headed by Ms Hoda Ismail, Chair of the Board, signed a joint cooperation protocol with Jamal Al-Din Al-Afghani Association, headed by Dr Ezz El-Din Ahmed Farghal, Chair of the Board and Head of the Cairo Regional Union of Associations and Institutions, in the presence of Ms Azza Abdel Moneim, board member of the regional union and head of its media committee, to upgrade and reopen the Akhawein House building on El-Thawra Street, Heliopolis.',
+    },
+  },
+  {
     id: 'caf',
     featured: true,
     image: 'caf-certificate',

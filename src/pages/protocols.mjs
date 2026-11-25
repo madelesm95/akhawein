@@ -25,29 +25,34 @@ const T = {
 
 const hasEnded = (p) => p.endDate && new Date(`${p.endDate}T23:59:59`) < new Date();
 
+function featureCard(ctx, p, { revealDelay = 0 } = {}) {
+  const cStyle = revealDelay ? ` style="--reveal-delay: ${revealDelay}ms"` : '';
+  return html`<article class="caf-feature reveal"${cStyle} id="${p.id}" data-lightbox-group>
+    <div class="caf-feature__img">
+      <button type="button" data-lightbox-item data-type="image" data-src="${largestImage(p.image)}" data-caption="${ctx.t(p.title)}" aria-label="${ctx.t(T.view)}: ${ctx.t(p.title)}">
+        ${img(ctx, p.image, { alt: ctx.t(p.title), sizes: '(min-width: 1100px) 420px, 90vw' })}
+      </button>
+    </div>
+    <div>
+      <p class="eyebrow">${icon(ctx, p.icon)}${ctx.t(p.kind)}</p>
+      <h2>${ctx.t(p.title)}</h2>
+      <p>${ctx.t(p.text)}</p>
+      <p class="protocol__meta">${icon(ctx, 'calendar')}${ctx.t(p.meta)}${hasEnded(p) ? html` <span class="status-chip">${ctx.t(T.ended)}</span>` : ''}</p>
+    </div>
+  </article>`;
+}
+
 export default function protocolsPage(ctx) {
-  const caf = protocols.find((p) => p.featured);
+  const featured = protocols.filter((p) => p.featured);
   const rest = protocols.filter((p) => !p.featured);
   const body = html`
 ${pageHero(ctx, {
-    eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'fayoum-assignment',
+    eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'certificate-handover',
     children: html`<div class="page-hero__stats"><span class="pill">${icon(ctx, 'handshake')}${ctx.num(protocols.length)} ${ctx.t({ ar: 'شراكات واعتمادات موثقة', en: 'documented partnerships' })}</span></div>`,
   })}
 <section class="section">
   <div class="container">
-    <article class="caf-feature reveal" data-lightbox-group>
-      <div class="caf-feature__img">
-        <button type="button" data-lightbox-item data-type="image" data-src="${largestImage(caf.image)}" data-caption="${ctx.t(caf.title)}" aria-label="${ctx.t(T.view)}: ${ctx.t(caf.title)}">
-          ${img(ctx, caf.image, { alt: ctx.t(caf.title), sizes: '(min-width: 1100px) 420px, 90vw' })}
-        </button>
-      </div>
-      <div>
-        <p class="eyebrow">${icon(ctx, caf.icon)}${ctx.t(caf.kind)}</p>
-        <h2>${ctx.t(caf.title)}</h2>
-        <p>${ctx.t(caf.text)}</p>
-        <p class="protocol__meta">${icon(ctx, 'calendar')}${ctx.t(caf.meta)}${hasEnded(caf) ? html` <span class="status-chip">${ctx.t(T.ended)}</span>` : ''}</p>
-      </div>
-    </article>
+    ${featured.map((p, i) => featureCard(ctx, p, { revealDelay: i * 80 }))}
   </div>
 </section>
 <section class="section section--tint" aria-labelledby="protocols-title">

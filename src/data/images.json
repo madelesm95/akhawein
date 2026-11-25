@@ -200,6 +200,24 @@
    1200
   ]
  },
+ "certificate-handover": {
+  "w": 1200,
+  "h": 1599,
+  "widths": [
+   480,
+   720,
+   1080,
+   1200
+  ]
+ },
+ "afghani-protocol": {
+  "w": 661,
+  "h": 862,
+  "widths": [
+   480,
+   661
+  ]
+ },
  "orphan-train": {
   "w": 1200,
   "h": 800,

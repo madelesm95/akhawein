@@ -40,6 +40,8 @@ const sources = {
   'fayoum-graduates': { src: 'images/gallery/fayoum-training-graduates.jpg', widths: PHOTO },
   'fayoum-certificate': { src: 'images/gallery/fayoum-trainee-certificate.jpg', widths: PHOTO },
   'fayoum-honoring': { src: 'images/gallery/fayoum-appreciation-honoring.jpg', widths: PHOTO },
+  'certificate-handover': { src: 'images/gallery/certificate-handover.jpg', widths: PHOTO },
+  'afghani-protocol': { src: 'images/gallery/afghani-protocol.jpg', widths: PHOTO },
   'orphan-train': { src: 'images/gallery/orphan-kids-train-game.jpg', widths: PHOTO },
   'orphan-clown': { src: 'images/gallery/orphan-clown-show.jpg', widths: PHOTO },
   'orphan-folklore': { src: 'images/gallery/orphan-folklore-stick-dance.jpg', widths: PHOTO },
