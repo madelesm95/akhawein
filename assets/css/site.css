@@ -758,11 +758,11 @@ main:focus { outline: none; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
 .gallery-grid .media-tile { aspect-ratio: 4 / 3; }
 .gallery-grid--video .media-tile { aspect-ratio: 16 / 9; }
-/* Portrait film posters (9:16) are letterboxed over a blurred copy of themselves so no
-   artwork is cropped by the landscape tile. Photos never use this. */
+/* Portrait artwork (film posters, product covers) is letterboxed over a blurred copy of
+   itself so nothing is cropped by the landscape tile. */
 .media-tile--portrait .media-tile__btn { position: relative; display: grid; place-items: center; overflow: hidden; }
 .media-tile--portrait .media-tile__backdrop { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: cover; filter: blur(22px) brightness(0.55) saturate(1.15); }
-.media-tile--portrait .media-tile__poster { position: relative; width: auto; height: 100%; max-width: 100%; object-fit: contain; }
+.media-tile--portrait .media-tile__poster { position: absolute; inset: 0; margin: auto; width: auto; height: 100%; max-width: 100%; object-fit: contain; }
 .media-tile--portrait:hover .media-tile__btn img { transform: none; }
 .media-tile--portrait:hover .media-tile__poster { transform: scale(1.03); }
 
@@ -1242,7 +1242,7 @@ main:focus { outline: none; }
 .lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; animation: fade-in 0.25s; }
 .lightbox::backdrop { background: transparent; }
 @keyframes fade-in { from { opacity: 0; } }
-.lightbox__stage { display: grid; place-items: center; width: 100%; flex: 1; min-height: 0; }
+.lightbox__stage { display: grid; grid-template-rows: 100%; place-items: center; width: 100%; flex: 1; min-height: 0; }
 .lightbox__stage img { max-width: min(100%, 1400px); max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
 .lightbox__stage .video { width: min(100%, 1100px); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
 .lightbox__stage iframe { width: 100%; height: 100%; border: 0; }

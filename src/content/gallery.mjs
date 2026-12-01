@@ -13,6 +13,7 @@ const dec24 = { ar: 'ديسمبر ٢٠٢٤', en: 'Dec 2024' };
 const dec13 = { ar: '١٣ ديسمبر ٢٠٢٤', en: '13 Dec 2024' };
 const apr24 = { ar: 'أبريل ٢٠٢٤', en: 'Apr 2024' };
 const may24 = { ar: 'مايو ٢٠٢٤', en: 'May 2024' };
+const dec26 = { ar: 'ديسمبر ٢٠٢٦', en: 'Dec 2026' };
 
 export const gallery = [
   { type: 'video', file: '/assets/video/kafan-amira.mp4', image: 'video-kafan-amira', cats: ['kafan', 'videos'], title: { ar: '١٠٠٠ كفن صدقة على روح المرحومة أميرة سامي', en: '1,000 shrouds given for the soul of the late Amira Sami' } },
@@ -41,10 +42,14 @@ export const gallery = [
   { image: 'fayoum-graduates', cats: ['fayoum', 'volunteers'], title: { ar: 'الفيوم: شهادات إتمام الدورات التدريبية', en: 'Fayoum: certificates for training graduates' } },
   { image: 'fayoum-certificate', cats: ['fayoum', 'volunteers'], date: may24, title: { ar: 'الفيوم: تكريم إحدى خريجات التكوين المهني', en: 'Fayoum: honouring a vocational-training graduate' } },
   { image: 'fayoum-honoring', cats: ['fayoum'], date: may24, title: { ar: 'الفيوم: تكريم قيادات إدارة التكوين المهني', en: 'Fayoum: honouring vocational-training officials' } },
+  { image: 'fayoum-notebook-flash', cats: ['fayoum'], portrait: true, date: dec26, title: { ar: 'الفيوم: كشاكيل مدرسية من إنتاج مركز أخوين للتكوين المهني — غلاف الأبطال', en: 'Fayoum: school notebooks made by the Akhawein vocational centre — superhero cover' } },
+  { image: 'fayoum-notebook-minion', cats: ['fayoum'], portrait: true, date: dec26, title: { ar: 'الفيوم: كشاكيل مدرسية من إنتاج مركز أخوين للتكوين المهني — غلاف مينيون', en: 'Fayoum: school notebooks from the Akhawein vocational centre — Minion cover' } },
+  { image: 'fayoum-notebook-brand', cats: ['fayoum'], portrait: true, date: dec26, title: { ar: 'الفيوم: غلاف كشكول «Notebook» من إنتاج مركز أخوين للتكوين المهني', en: 'Fayoum: a “Notebook” cover made at the Akhawein vocational centre' } },
+  { image: 'fayoum-notebook-character', cats: ['fayoum'], portrait: true, date: dec26, title: { ar: 'الفيوم: كشاكيل مدرسية من إنتاج مركز أخوين للتكوين المهني — غلاف الشخصية الكرتونية', en: 'Fayoum: school notebooks from the Akhawein vocational centre — cartoon-character cover' } },
   { image: 'orphan-train', cats: ['orphans'], date: apr24, title: { ar: 'يوم اليتيم: قطار البهجة وألعاب الأطفال', en: 'Orphans’ Day: the joy train and games' } },
   { image: 'orphan-clown', cats: ['orphans'], date: apr24, title: { ar: 'يوم اليتيم: عروض المهرج ورسم البسمة', en: 'Orphans’ Day: clown shows and smiles' } },
   { image: 'orphan-folklore', cats: ['orphans'], date: apr24, title: { ar: 'يوم اليتيم: الفنون الشعبية ورقصة التحطيب', en: 'Orphans’ Day: folk arts and tahtib' } },
   { image: 'orphan-tanoura', cats: ['orphans'], date: apr24, title: { ar: 'يوم اليتيم: استعراض التنورة المصرية', en: 'Orphans’ Day: an Egyptian tanoura show' } },
   { image: 'orphan-dignitaries', cats: ['orphans', 'volunteers'], date: apr24, title: { ar: 'يوم اليتيم: كبار الزوار والجهات الداعمة', en: 'Orphans’ Day: guests of honour and supporters' } },
-  { image: 'orphan-leadership', cats: ['orphans', 'volunteers'], date: apr24, title: { ar: 'يوم اليتيم: قيادات الجمعية ومجلس إدارتها', en: 'Orphans’ Day: Akhawein’s leadership and board' } },
+  { image: 'akhawein-banner', cats: ['orphans', 'volunteers'], title: { ar: 'جمعية أخوين الخيرية: حاصلة على صفة النفع العام', en: 'Akhawein Charity: public benefit status' } },
 ];

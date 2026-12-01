@@ -94,8 +94,9 @@ export function mediaTile(ctx, item, { index, sizes = '(min-width: 1100px) 33vw,
   // `file` items are MP4s we host ourselves; `youtube` items are embedded by video id.
   const isFile = Boolean(item.file);
   const meta = IMAGES[item.image];
-  // Only film posters get the letterboxed treatment; field photos keep their cropped tiles.
-  const portrait = Boolean(isVideo && meta && meta.h > meta.w);
+  // Film posters and portrait artwork (e.g. product covers) get the letterboxed treatment;
+  // field photos keep their cropped tiles.
+  const portrait = Boolean(item.portrait || (isVideo && meta && meta.h > meta.w));
   const caption = ctx.t(item.title);
   const trigger = isVideo
     ? attrs({

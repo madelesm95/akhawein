@@ -6,6 +6,16 @@
    177
   ]
  },
+ "akhawein-banner": {
+  "w": 1400,
+  "h": 1120,
+  "widths": [
+   480,
+   720,
+   1080,
+   1400
+  ]
+ },
  "volunteers-walk": {
   "w": 3456,
   "h": 4608,
@@ -200,6 +210,42 @@
    1200
   ]
  },
+ "fayoum-notebook-flash": {
+  "w": 935,
+  "h": 1222,
+  "widths": [
+   480,
+   720,
+   935
+  ]
+ },
+ "fayoum-notebook-minion": {
+  "w": 935,
+  "h": 1223,
+  "widths": [
+   480,
+   720,
+   935
+  ]
+ },
+ "fayoum-notebook-brand": {
+  "w": 935,
+  "h": 1222,
+  "widths": [
+   480,
+   720,
+   935
+  ]
+ },
+ "fayoum-notebook-character": {
+  "w": 935,
+  "h": 1222,
+  "widths": [
+   480,
+   720,
+   935
+  ]
+ },
  "certificate-handover": {
   "w": 1200,
   "h": 1599,
@@ -259,16 +305,6 @@
   ]
  },
  "orphan-dignitaries": {
-  "w": 1200,
-  "h": 800,
-  "widths": [
-   480,
-   720,
-   1080,
-   1200
-  ]
- },
- "orphan-leadership": {
   "w": 1200,
   "h": 800,
   "widths": [

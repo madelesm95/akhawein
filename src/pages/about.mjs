@@ -44,7 +44,7 @@ const T = {
 
 export default function about(ctx) {
   const body = html`
-${pageHero(ctx, { eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'orphan-leadership' })}
+${pageHero(ctx, { eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'akhawein-banner' })}
 
 <section class="section">
   <div class="container story">

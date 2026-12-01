@@ -18,6 +18,7 @@ const LOGO = [240, 480];
 
 const sources = {
   logo: { src: 'images/logo.png', widths: [177] },
+  'akhawein-banner': { src: 'images/gallery/akhawein-banner.png', widths: PHOTO, quality: 90 },
 
   'volunteers-walk': { src: 'images/gallery/volunteers-field-walk.jpg', widths: PHOTO },
   'volunteers-group': { src: 'images/gallery/ismailia-volunteers-group.jpg', widths: PHOTO },
@@ -40,6 +41,10 @@ const sources = {
   'fayoum-graduates': { src: 'images/gallery/fayoum-training-graduates.jpg', widths: PHOTO },
   'fayoum-certificate': { src: 'images/gallery/fayoum-trainee-certificate.jpg', widths: PHOTO },
   'fayoum-honoring': { src: 'images/gallery/fayoum-appreciation-honoring.jpg', widths: PHOTO },
+  'fayoum-notebook-flash': { src: 'images/gallery/fayoum-notebook-flash.jpg', widths: PHOTO },
+  'fayoum-notebook-minion': { src: 'images/gallery/fayoum-notebook-minion.jpg', widths: PHOTO },
+  'fayoum-notebook-brand': { src: 'images/gallery/fayoum-notebook-brand.jpg', widths: PHOTO },
+  'fayoum-notebook-character': { src: 'images/gallery/fayoum-notebook-character.jpg', widths: PHOTO },
   'certificate-handover': { src: 'images/gallery/certificate-handover.jpg', widths: PHOTO },
   'afghani-protocol': { src: 'images/gallery/afghani-protocol.jpg', widths: PHOTO },
   'orphan-train': { src: 'images/gallery/orphan-kids-train-game.jpg', widths: PHOTO },
@@ -47,7 +52,6 @@ const sources = {
   'orphan-folklore': { src: 'images/gallery/orphan-folklore-stick-dance.jpg', widths: PHOTO },
   'orphan-tanoura': { src: 'images/gallery/orphan-tanoura-dance.jpg', widths: PHOTO },
   'orphan-dignitaries': { src: 'images/gallery/orphan-vip-dignitaries.jpg', widths: PHOTO },
-  'orphan-leadership': { src: 'images/gallery/orphan-celebration-group.jpg', widths: PHOTO },
   'senior-hands': { src: 'images/close-up-senior-couple-holding-hands.jpg', widths: PHOTO },
 
   // Fields of work (ميادين العمل) shown on the activities page.
@@ -128,7 +132,7 @@ async function newer(out, src) {
 await mkdir(OUT, { recursive: true });
 const manifest = {};
 let written = 0;
-for (const [id, { src, widths, trimBottom = 0 }] of Object.entries(sources)) {
+for (const [id, { src, widths, trimBottom = 0, quality = 78 }] of Object.entries(sources)) {
   const file = path.join(root, src);
   if (!existsSync(file)) throw new Error(`Missing source image for "${id}": ${src}`);
   const meta = await sharp(file).rotate().metadata();
@@ -142,7 +146,7 @@ for (const [id, { src, widths, trimBottom = 0 }] of Object.entries(sources)) {
   for (const w of usable) {
     const out = path.join(OUT, `${id}-${w}.webp`);
     if (await newer(out, file)) continue;
-    await pipeline().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78, effort: 5 }).toFile(out);
+    await pipeline().resize({ width: w, withoutEnlargement: true }).webp({ quality, effort: 5 }).toFile(out);
     written++;
   }
   manifest[id] = { w: oriented.w, h: oriented.h, widths: usable };
