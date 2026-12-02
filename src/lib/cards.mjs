@@ -8,6 +8,7 @@ const T = {
   dedicated: { ar: 'حساب مخصص', en: 'Dedicated account' },
   general: { ar: 'عبر الحساب العام', en: 'Via the general account' },
   beneficiaries: { ar: 'الفئات المستفيدة', en: 'Who benefits' },
+  activities: { ar: 'عرض الأنشطة', en: 'View activities' },
 };
 
 export function causeCard(ctx, cause, { headingLevel = 3, withBeneficiaries = false, revealDelay } = {}) {
@@ -65,9 +66,12 @@ export function causeCard(ctx, cause, { headingLevel = 3, withBeneficiaries = fa
   </article>`;
 }
 
-export function programCard(ctx, p, { headingLevel = 3, withText = true, withImage = false, revealDelay } = {}) {
+export function programCard(ctx, p, { headingLevel = 3, withText = true, withImage = false, withActivities = false, revealDelay } = {}) {
   const h = `h${headingLevel}`;
   const style = revealDelay != null ? ` style="--reveal-delay: ${revealDelay}ms"` : '';
+  const activitiesButton = withActivities && p.activities?.length
+    ? html`<button type="button" class="program-card__activities-btn" onclick="openProgramModal('${p.id}')" aria-haspopup="dialog">${icon(ctx, 'clipboard-list')}<span>${ctx.t(T.activities)}</span></button>`
+    : '';
   if (withImage && p.image) {
     return html`<article class="program-card program-card--media reveal"${style} data-cats="${p.cats.join(' ')}">
       <button type="button" class="program-card__media"${attrs({ 'data-lightbox-item': '', 'data-type': 'image', 'data-src': largestImage(p.image), 'data-caption': ctx.t(p.title), 'aria-label': `${ctx.t(ui.enlarge)}: ${ctx.t(p.title)}` })}>
@@ -77,7 +81,7 @@ export function programCard(ctx, p, { headingLevel = 3, withText = true, withIma
       </button>
       <div class="program-card__body">
         <${h} class="program-card__title">${ctx.t(p.title)}</${h}>
-        ${withText ? html`<p class="program-card__text">${ctx.t(p.text)}</p>` : ''}
+        ${withText ? html`<p class="program-card__text">${ctx.t(p.text)}</p>` : ''}${activitiesButton}
         ${p.stat ? html`<p class="program-card__stat"><span class="program-card__stat-label">${ctx.t(p.stat.label)}</span><span class="program-card__stat-value">${ctx.t(p.stat.value)}</span></p>` : ''}
       </div>
     </article>`;
@@ -85,7 +89,7 @@ export function programCard(ctx, p, { headingLevel = 3, withText = true, withIma
   return html`<article class="program-card reveal"${style} data-cats="${p.cats.join(' ')}">
     <span class="program-card__icon">${icon(ctx, p.icon)}</span>
     <${h} class="program-card__title">${ctx.t(p.title)}</${h}>
-    ${withText ? html`<p class="program-card__text">${ctx.t(p.text)}</p>` : ''}
+    ${withText ? html`<p class="program-card__text">${ctx.t(p.text)}</p>` : ''}${activitiesButton}
   </article>`;
 }
 

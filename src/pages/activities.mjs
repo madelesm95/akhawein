@@ -33,7 +33,7 @@ ${pageHero(ctx, {
   <div class="container">
     ${filterBar(ctx, { group: 'programs', items, total: programs.length, label: T.filterLabel })}
     <div class="program-grid" data-filter-scope="programs" data-lightbox-group>
-      ${programs.map((p, i) => programCard(ctx, p, { withImage: true, headingLevel: 2, revealDelay: i * 50 }))}
+      ${programs.map((p, i) => programCard(ctx, p, { withImage: true, withActivities: true, headingLevel: 2, revealDelay: i * 50 }))}
     </div>
   </div>
 </section>

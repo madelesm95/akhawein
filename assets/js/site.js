@@ -1486,4 +1486,90 @@
     }
   }
 
+  /* -------------------------------------------------------------------------- */
+  /* Program Activities Modal                                                   */
+  /* -------------------------------------------------------------------------- */
+  const programsDataEl = document.getElementById('programs-data');
+  const PROGRAMS_DATA = programsDataEl ? JSON.parse(programsDataEl.textContent) : {};
+  let programModalTrigger = null;
+
+  window.openProgramModal = function (programId) {
+    const program = PROGRAMS_DATA[programId];
+    const overlay = document.getElementById('programModalOverlay');
+    if (!program || !overlay) return;
+
+    programModalTrigger = document.activeElement;
+
+    const badge = document.getElementById('programModalBadge');
+    if (badge) {
+      badge.innerHTML = `<svg class="i i-${program.icon}" aria-hidden="true" focusable="false"><use href="#i-${program.icon}"></use></svg><span></span>`;
+      const badgeText = badge.querySelector('span');
+      if (badgeText) badgeText.textContent = program.badge;
+    }
+
+    const title = document.getElementById('programModalTitle');
+    if (title) title.textContent = program.title;
+
+    const heroImg = document.getElementById('programModalImg');
+    if (heroImg) {
+      heroImg.src = program.image || '';
+      heroImg.alt = program.title;
+    }
+
+    const text = document.getElementById('programModalText');
+    if (text) text.textContent = program.text;
+
+    const stat = document.getElementById('programModalStat');
+    const statLabel = document.getElementById('programModalStatLabel');
+    const statValue = document.getElementById('programModalStatValue');
+    if (stat && statLabel && statValue) {
+      if (program.stat) {
+        statLabel.textContent = program.stat.label;
+        statValue.textContent = program.stat.value;
+        stat.hidden = false;
+      } else {
+        stat.hidden = true;
+      }
+    }
+
+    const list = document.getElementById('programModalList');
+    if (list) {
+      list.replaceChildren(...program.activities.map((activity) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<svg class="i i-check" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg>';
+        const span = document.createElement('span');
+        span.textContent = activity;
+        li.appendChild(span);
+        return li;
+      }));
+    }
+
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('program-modal-open');
+    document.body.style.overflow = 'hidden';
+
+    const closeBtn = overlay.querySelector('.program-modal-close-btn');
+    if (closeBtn) closeBtn.focus();
+  };
+
+  window.closeProgramModal = function () {
+    const overlay = document.getElementById('programModalOverlay');
+    if (!overlay) return;
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('program-modal-open');
+    document.body.style.overflow = '';
+    if (programModalTrigger && typeof programModalTrigger.focus === 'function') {
+      programModalTrigger.focus();
+    }
+    programModalTrigger = null;
+  };
+
+  document.addEventListener('keydown', (e) => {
+    const overlay = document.getElementById('programModalOverlay');
+    if (!overlay || !overlay.classList.contains('active')) return;
+    if (e.key === 'Escape') closeProgramModal();
+  });
+
 })();

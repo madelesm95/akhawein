@@ -1,9 +1,10 @@
 import causesDetails from '../data/causes-details.json' with { type: 'json' };
 import { html, raw, attrs } from './html.mjs';
 import { pagePath, PAGES } from './context.mjs';
-import { icon, spriteFor, img, telHref, phoneDisplay } from './components.mjs';
+import { icon, spriteFor, img, largestImage, telHref, phoneDisplay } from './components.mjs';
 import { site, nav, ui, footer } from '../content/site.mjs';
 import { announcements } from '../content/announcements.mjs';
+import { programs } from '../content/programs.mjs';
 
 const PRELOAD_FONTS = {
   ar: ['ibm-plex-sans-arabic-400-arabic.woff2', 'alexandria-500-700-arabic.woff2'],
@@ -314,6 +315,49 @@ function causeDetailsModal(ctx) {
   <script id="causes-data" type="application/json">${raw(JSON.stringify(causesDetails))}</script>`;
 }
 
+function programDetailsModal(ctx) {
+  const items = programs.filter((p) => p.activities?.length);
+  const data = Object.fromEntries(items.map((p) => [p.id, {
+    title: ctx.t(p.title),
+    badge: ctx.t(p.badge),
+    icon: p.icon,
+    image: p.image ? largestImage(p.image) : '',
+    text: ctx.t(p.text),
+    stat: p.stat ? { label: ctx.t(p.stat.label), value: ctx.t(p.stat.value) } : null,
+    activities: p.activities.map((a) => ctx.t(a)),
+  }]));
+  return html`
+  <div class="program-modal-overlay" id="programModalOverlay" onclick="if(event.target === this) closeProgramModal()" aria-hidden="true">
+    <div class="program-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="programModalTitle">
+      <div class="program-modal-header">
+        <span class="program-modal-badge" id="programModalBadge"></span>
+        <button type="button" class="program-modal-close-btn" onclick="closeProgramModal()" aria-label="${ctx.t(ui.close)}" title="${ctx.t({ ar: 'إغلاق (Esc)', en: 'Close (Esc)' })}">
+          ${icon(ctx, 'x')}
+        </button>
+      </div>
+      <div class="program-modal-body">
+        <div class="program-modal-hero">
+          <img src="" id="programModalImg" alt="" class="program-modal-hero-img">
+          <div class="program-modal-hero-overlay">
+            <h2 class="program-modal-title" id="programModalTitle"></h2>
+          </div>
+        </div>
+        <p class="program-modal-text" id="programModalText"></p>
+        <div class="program-modal-stat" id="programModalStat" hidden>
+          <span class="program-modal-stat-label" id="programModalStatLabel"></span>
+          <span class="program-modal-stat-value" id="programModalStatValue"></span>
+        </div>
+        <div class="program-modal-activities">
+          <h3 class="program-modal-activities-label">${icon(ctx, 'clipboard-list')}<span>${ctx.t({ ar: 'الأنشطة', en: 'Activities' })}</span></h3>
+          <ul id="programModalList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span hidden aria-hidden="true">${icon(ctx, 'check')}</span>
+  <script id="programs-data" type="application/json">${raw(JSON.stringify(data))}</script>`;
+}
+
 function siteFooter(ctx) {
   const year = new Date().getFullYear();
   return html`<footer class="site-footer">
@@ -368,6 +412,7 @@ function siteFooter(ctx) {
   <button type="button" class="lightbox__btn lightbox__next" data-lightbox-next aria-label="${ctx.t(ui.next)}">${icon(ctx, 'chevron-right')}</button>
 </dialog>
 ${causeDetailsModal(ctx)}
+${ctx.page === 'home' || ctx.page === 'activities' ? programDetailsModal(ctx) : ''}
 `;
 }
 
