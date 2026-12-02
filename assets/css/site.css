@@ -884,6 +884,8 @@ main:focus { outline: none; }
 .page-hero__figure::before { content: ''; position: absolute; inset: 1rem -1rem -1rem 1rem; border: 2px solid var(--brand); border-radius: var(--radius-xl); opacity: 0.45; }
 [dir='rtl'] .page-hero__figure::before { inset: 1rem 1rem -1rem -1rem; }
 .page-hero__figure img { position: relative; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); }
+/* Keep the 16-field collage fully visible (its own 1600x926 ratio) instead of the 5:4 crop. */
+.page-activities .page-hero__figure img { aspect-ratio: 1600 / 926; }
 .page-lead { margin: 1.1rem 0 0; font-size: clamp(1.05rem, 1.5vw, 1.22rem); color: var(--muted); max-width: 60ch; }
 .breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: var(--muted); }
 .breadcrumb li { display: inline-flex; align-items: center; gap: 0.35rem; }

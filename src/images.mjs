@@ -55,6 +55,7 @@ const sources = {
   'senior-hands': { src: 'images/close-up-senior-couple-holding-hands.jpg', widths: PHOTO },
 
   // Fields of work (ميادين العمل) shown on the activities page.
+  'fields-collage-notext': { src: 'images/programs/fields-collage.jpg', widths: PHOTO, quality: 86 },
   'program-childcare': { src: 'images/programs/childcare.jpg', widths: CARD },
   'program-social-aid': { src: 'images/programs/social_aid.jpg', widths: CARD },
   'program-family': { src: 'images/programs/family_care.jpg', widths: CARD },

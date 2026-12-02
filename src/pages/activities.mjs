@@ -26,7 +26,7 @@ export default function activities(ctx) {
   const items = programCategories.map((c) => ({ ...c, count: programs.filter((p) => p.cats.includes(c.id)).length }));
   const body = html`
 ${pageHero(ctx, {
-    eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'fayoum-graduates',
+    eyebrow: T.eyebrow, title: T.heroTitle, lead: T.heroLead, crumbs: [{ label: T.title }], image: 'fields-collage-notext',
     children: html`<div class="page-hero__stats"><span class="pill">${icon(ctx, 'sparkles')}${ctx.num(programs.length)} ${ctx.t({ ar: 'ميداناً', en: 'fields' })}</span><span class="pill">${icon(ctx, 'map-pin')}${ctx.t({ ar: 'في محافظات مصر', en: 'Across Egypt' })}</span></div>`,
   })}
 <section class="section">
