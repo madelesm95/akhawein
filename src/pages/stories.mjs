@@ -6,20 +6,20 @@ import { site, ui } from '../content/site.mjs';
 const T = {
   title: { ar: 'قصص من الميدان', en: 'Stories from the field' },
   description: {
-    ar: 'خمس حالات حقيقية وثّقتها جمعية أخوين الخيرية بملفاتها الطبية: مؤيد، صابر، جيهان، تمارا، سناء. قصص علاج ورعاية تحوّلت إلى حياة جديدة.',
-    en: 'Five real cases documented by Akhawein Charity with their medical files: Moayad, Saber, Gehan, Tamara and Sanaa — stories of treatment and care that became new lives.',
+    ar: 'عشر حالات حقيقية وثّقتها جمعية أخوين الخيرية بملفاتها الطبية: مؤيد، صابر، جيهان، تمارا، سناء، إسلام، صبا، قمر، أيمن، آية. قصص علاج ورعاية تحوّلت إلى حياة جديدة.',
+    en: 'Ten real cases documented by Akhawein Charity with their medical files: Moayad, Saber, Gehan, Tamara, Sanaa, Islam, Saba, Qamar, Ayman and Aya — stories of treatment and care that became new lives.',
   },
   eyebrow: { ar: 'ملفات موثّقة', en: 'Documented cases' },
   heroTitle: { ar: 'قصص تستحق أن تُروى', en: 'Stories worth telling' },
   heroLead: {
-    ar: 'خلف كل ملف طبي اسم ووجه وحياة. خمس حالات وصلت إلينا، فتحنا ملفها، وتابعنا علاجها حتى عادت إلى الحياة. هذه ليست أرقاماً؛ هذه قصصهم.',
-    en: 'Behind every medical file is a name, a face and a life. Five cases reached us, we opened their files and followed their treatment until they returned to life. These are not numbers — these are their stories.',
+    ar: 'خلف كل ملف طبي اسم ووجه وحياة. عشر حالات وصلت إلينا، فتحنا ملفها، وتابعنا علاجها حتى عادت إلى الحياة. هذه ليست أرقاماً؛ هذه قصصهم.',
+    en: 'Behind every medical file is a name, a face and a life. Ten cases reached us, we opened their files and followed their treatment until they returned to life. These are not numbers — these are their stories.',
   },
   readCases: { ar: 'اقرأ الحالات', en: 'Read the cases' },
   supportCase: { ar: 'ساهم في حالة جديدة', en: 'Support the next case' },
   heroNote: { ar: 'ملفات وتقارير علاج موثّقة لدى الجمعية', en: 'Case files and treatment reports on record' },
   indexLabel: { ar: 'فهرس الحالات', en: 'Case index' },
-  listEyebrow: { ar: 'الحالات الخمس', en: 'The five cases' },
+  listEyebrow: { ar: 'الحالات العشر', en: 'The ten cases' },
   listTitle: { ar: 'من الحادث إلى الحياة', en: 'From injury to life' },
   listLead: {
     ar: 'كل حالة هنا مرّت بالمسار نفسه: بلاغ، ثم تقرير طبي، ثم تدخّل عاجل، ثم متابعة. نعرض الملف كما هو، بلا تهويل ولا اختصار.',

@@ -29,6 +29,36 @@ export const protocols = [
     },
   },
   {
+    id: 'google',
+    logo: 'partner-google',
+    kind: { ar: 'شراكة تقنية دولية', en: 'Global tech partnership' },
+    title: { ar: 'جوجل (Google for Nonprofits)', en: 'Google for Nonprofits' },
+    text: {
+      ar: 'شراكة مع برنامج جوجل للمؤسسات غير الربحية لتمكين الجمعية من الأدوات والخدمات السحابية والتقنية الحديثة لدعم العمل الخيري والمجتمعي.',
+      en: 'Partnership through Google for Nonprofits enabling the charity with modern cloud and digital tools to support humanitarian and community work.',
+    },
+  },
+  {
+    id: 'techsoup',
+    logo: 'partner-techsoup',
+    kind: { ar: 'التحول الرقمي والتقني', en: 'Nonprofit technology' },
+    title: { ar: 'منظمة تيك سوب (TechSoup)', en: 'TechSoup' },
+    text: {
+      ar: 'شراكة واعتماد عبر منصة TechSoup العالمية لتوفير البرمجيات والحلول التقنية الموثوقة لدعم التحول الرقمي للمؤسسات غير الربحية.',
+      en: 'Validation and partnership with TechSoup to access verified software and technology solutions supporting digital transformation for nonprofits.',
+    },
+  },
+  {
+    id: 'benevity',
+    logo: 'partner-benevity',
+    kind: { ar: 'منصة العطاء العالمية', en: 'Global giving platform' },
+    title: { ar: 'منصة بينفيتي (Benevity)', en: 'Benevity' },
+    text: {
+      ar: 'شراكة وإدراج ضمن شبكة Benevity العالمية للعطاء المؤسسي وبرامج التبرع للشركات والمنظمات الدولية.',
+      en: 'Partnership and inclusion in the Benevity global network for corporate giving and international workplace philanthropy.',
+    },
+  },
+  {
     id: 'cambridge',
     logo: 'partner-cambridge',
     kind: { ar: 'تدريب وتأهيل', en: 'Training' },
@@ -114,8 +144,11 @@ export const protocols = [
 ];
 
 export const partnerLogos = [
-  { logo: 'partner-banque-misr', name: 'Banque Misr' },
+  { logo: 'partner-google', name: 'Google' },
+  { logo: 'partner-techsoup', name: 'TechSoup' },
+  { logo: 'partner-benevity', name: 'Benevity' },
   { logo: 'partner-caf-america', name: 'CAF America' },
+  { logo: 'partner-banque-misr', name: 'Banque Misr' },
   { logo: 'partner-albaraka', name: 'alBaraka Bank' },
   { logo: 'partner-fawry', name: 'Fawry' },
   { logo: 'partner-orange', name: 'Orange' },

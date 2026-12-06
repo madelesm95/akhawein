@@ -36,11 +36,14 @@ const T = {
   storiesEyebrow: { ar: 'قصص من الميدان', en: 'Stories from the field' },
   storiesTitle: { ar: 'حياة تغيّرت، وليست مجرد أرقام', en: 'Lives changed, not just numbers' },
   storiesLead: {
-    ar: 'خمس حالات موثّقة بملفاتها الطبية. نفتح الملف، ونتكفّل بالعلاج، ونتابع حتى تعود الحياة إلى مسارها.',
-    en: 'Five cases documented with their medical files. We open the file, cover the treatment and follow up until life returns to its course.',
+    ar: 'عشر حالات موثّقة بملفاتها الطبية. نفتح الملف، ونتكفّل بالعلاج، ونتابع حتى تعود الحياة إلى مسارها.',
+    en: 'Ten cases documented with their medical files. We open the file, cover the treatment and follow up until life returns to its course.',
   },
-  storiesCta: { ar: 'اقرأ القصص الخمس', en: 'Read all five stories' },
-  storiesNote: { ar: 'مؤيد · صابر · جيهان · تمارا · سناء', en: 'Moayad · Saber · Gehan · Tamara · Sanaa' },
+  storiesCta: { ar: 'اقرأ القصص العشر', en: 'Read all ten stories' },
+  storiesNote: {
+    ar: 'مؤيد · صابر · جيهان · تمارا · سناء · إسلام · صبا · قمر · أيمن · آية',
+    en: 'Moayad · Saber · Gehan · Tamara · Sanaa · Islam · Saba · Qamar · Ayman · Aya',
+  },
   causesEyebrow: { ar: 'أبواب الخير', en: 'Ways to give' },
   causesTitle: { ar: 'اختر الباب الذي تحب أن تساهم فيه', en: 'Choose where your gift goes' },
   causesLead: {

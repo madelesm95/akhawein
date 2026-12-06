@@ -717,6 +717,86 @@
    1414
   ]
  },
+ "story-islam-ar": {
+  "w": 667,
+  "h": 939,
+  "widths": [
+   480,
+   667
+  ]
+ },
+ "story-islam-en": {
+  "w": 655,
+  "h": 929,
+  "widths": [
+   480,
+   655
+  ]
+ },
+ "story-saba-ar": {
+  "w": 629,
+  "h": 886,
+  "widths": [
+   480,
+   629
+  ]
+ },
+ "story-saba-en": {
+  "w": 656,
+  "h": 927,
+  "widths": [
+   480,
+   656
+  ]
+ },
+ "story-qamar-ar": {
+  "w": 633,
+  "h": 902,
+  "widths": [
+   480,
+   633
+  ]
+ },
+ "story-qamar-en": {
+  "w": 656,
+  "h": 930,
+  "widths": [
+   480,
+   656
+  ]
+ },
+ "story-ayman-ar": {
+  "w": 654,
+  "h": 929,
+  "widths": [
+   480,
+   654
+  ]
+ },
+ "story-ayman-en": {
+  "w": 654,
+  "h": 930,
+  "widths": [
+   480,
+   654
+  ]
+ },
+ "story-aya-ar": {
+  "w": 652,
+  "h": 926,
+  "widths": [
+   480,
+   652
+  ]
+ },
+ "story-aya-en": {
+  "w": 655,
+  "h": 930,
+  "widths": [
+   480,
+   655
+  ]
+ },
  "bank-banque-misr": {
   "w": 285,
   "h": 141,
@@ -816,6 +896,30 @@
   "h": 85,
   "widths": [
    300
+  ]
+ },
+ "partner-google": {
+  "w": 480,
+  "h": 160,
+  "widths": [
+   240,
+   480
+  ]
+ },
+ "partner-techsoup": {
+  "w": 480,
+  "h": 160,
+  "widths": [
+   240,
+   480
+  ]
+ },
+ "partner-benevity": {
+  "w": 480,
+  "h": 160,
+  "widths": [
+   240,
+   480
   ]
  },
  "cert-2026-01": {

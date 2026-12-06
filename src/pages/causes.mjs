@@ -26,8 +26,8 @@ const T = {
   storiesEyebrow: { ar: 'خلف كل باب', en: 'Behind every cause' },
   storiesTitle: { ar: 'خلف كل باب من أبواب الخير قصة', en: 'Behind every cause is a story' },
   storiesText: {
-    ar: 'خمس حالات موثّقة بملفاتها الطبية: علاج، وتأهيل، وعودة إلى الحياة. اقرأ القصص كاملة.',
-    en: 'Five cases documented with their medical files: treatment, rehabilitation and a return to life. Read the full stories.',
+    ar: 'عشر حالات موثّقة بملفاتها الطبية: علاج، وتأهيل، وعودة إلى الحياة. اقرأ القصص كاملة.',
+    en: 'Ten cases documented with their medical files: treatment, rehabilitation and a return to life. Read the full stories.',
   },
   storiesCta: { ar: 'قصص من الميدان', en: 'Stories from the field' },
 };

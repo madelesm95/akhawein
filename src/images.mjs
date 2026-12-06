@@ -104,6 +104,16 @@ const sources = {
   'story-tamara-en': { src: 'images/stories/tamara-en.jpg', widths: POSTER },
   'story-sanaa-ar': { src: 'images/stories/sanaa-ar.jpg', widths: POSTER },
   'story-sanaa-en': { src: 'images/stories/sanaa-en.jpg', widths: POSTER },
+  'story-islam-ar': { src: 'images/stories/islam-ar.jpg', widths: POSTER },
+  'story-islam-en': { src: 'images/stories/islam-en.jpg', widths: POSTER },
+  'story-saba-ar': { src: 'images/stories/saba-ar.jpg', widths: POSTER },
+  'story-saba-en': { src: 'images/stories/saba-en.jpg', widths: POSTER },
+  'story-qamar-ar': { src: 'images/stories/qamar-ar.jpg', widths: POSTER },
+  'story-qamar-en': { src: 'images/stories/qamar-en.jpg', widths: POSTER },
+  'story-ayman-ar': { src: 'images/stories/ayman-ar.jpg', widths: POSTER },
+  'story-ayman-en': { src: 'images/stories/ayman-en.jpg', widths: POSTER },
+  'story-aya-ar': { src: 'images/stories/aya-ar.jpg', widths: POSTER },
+  'story-aya-en': { src: 'images/stories/aya-en.jpg', widths: POSTER },
 
   'bank-banque-misr': { src: 'images/banque-misr-logo.png', widths: [285] },
   'caf-certificate': { src: 'images/protocols/protocol-cert-caf.jpeg', widths: [480, 886] },
@@ -120,6 +130,9 @@ const sources = {
   'partner-banque-misr': { src: 'images/partners/banque-misr.png', widths: [285] },
   'partner-albaraka': { src: 'images/partners/albaraka.png', widths: [240, 480] },
   'partner-fawry': { src: 'images/partners/fawry.png', widths: [300] },
+  'partner-google': { src: 'images/partners/google.png', widths: [240, 480] },
+  'partner-techsoup': { src: 'images/partners/techsoup.png', widths: [240, 480] },
+  'partner-benevity': { src: 'images/partners/benevity.png', widths: [240, 480] },
 };
 
 const certificates = JSON.parse(await readFile(path.join(root, 'src/content/certificates.json'), 'utf8'));

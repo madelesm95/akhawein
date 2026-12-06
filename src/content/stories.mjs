@@ -1,4 +1,4 @@
-// Five documented cases from the field. Copy is based on the original
+// Ten documented cases from the field. Copy is based on the original
 // case posters and the medical reports shown on them; no figures are invented.
 export const stories = [
   {
@@ -164,6 +164,171 @@ export const stories = [
     outcome: {
       ar: 'تجاوزت سناء محنتها واستعادت استقرارها الصحي.',
       en: 'Sanaa came through her ordeal and regained her health stability.',
+    },
+  },
+  {
+    id: 'islam',
+    name: { ar: 'إسلام', en: 'Islam' },
+    meta: { ar: 'من غزة · إصابة بالفقرات الصدرية', en: 'From Gaza · thoracic spine injury' },
+    kind: { ar: 'علاج طبيعي وليزر', en: 'Physiotherapy & laser care' },
+    icon: 'activity',
+    poster: { ar: 'story-islam-ar', en: 'story-islam-en' },
+    headline: { ar: 'رحلة علاج إسلام', en: 'Islam’s Treatment Journey' },
+    lead: {
+      ar: 'تعرّضت إسلام، من غزة، لإصابة بالفقرات الصدرية إثر حادث انفجار، أدّت إلى انزلاق غضروفي وكسر بالفقرة الصدرية وآثار حروق في الساق والقدم.',
+      en: 'Islam, from Gaza, suffered a thoracic spine injury following an explosion, resulting in a herniated disc, a thoracic vertebra fracture, and burn scars on her leg and foot.',
+    },
+    body: [
+      {
+        ar: 'وصلت إسلام بإصابة بالغة في الفقرات الصدرية نتيجة حادث انفجار، نتج عنها انزلاق غضروفي وكسر بالفقرة الصدرية، إلى جانب آثار حروق في الساق والقدم.',
+        en: 'Islam arrived with a severe thoracic spine injury from an explosion, causing a herniated disc and a thoracic vertebra fracture alongside burn scars on her leg and foot.',
+      },
+      {
+        ar: 'تكفّلت جمعية أخوين الخيرية بدعم رحلة علاجها لعدد ١٠ جلسات طبية شاملة العلاج الطبيعي والليزر والأدوية والكريمات اللازمة، بتكلفة ٣٬٣٠٠ جنيه للجلسة الواحدة، وبإجمالي ٣٣٬٠٠٠ جنيه.',
+        en: 'Akhawein Charity Association sponsored her treatment journey for 10 medical sessions—including physical therapy, laser treatment, medications, and required creams—at 3,300 EGP per session, totaling 33,000 EGP.',
+      },
+    ],
+    facts: [
+      { icon: 'map-pin', label: { ar: 'المكان', en: 'Place' }, value: { ar: 'غزة', en: 'Gaza' } },
+      { icon: 'activity', label: { ar: 'الإصابة', en: 'Injury' }, value: { ar: 'انزلاق غضروفي وكسر بالفقرة الصدرية وآثار حروق', en: 'Herniated disc, thoracic vertebra fracture & burn scars' } },
+      { icon: 'stethoscope', label: { ar: 'العلاج', en: 'Treatment' }, value: { ar: '١٠ جلسات علاج طبيعي وليزر وأدوية وكريمات', en: '10 sessions of physiotherapy, laser, medications & creams' } },
+      { icon: 'hand-coins', label: { ar: 'التكلفة', en: 'Cost' }, value: { ar: '٣٣٬٠٠٠ جنيه (٣٬٣٠٠ جنيه للجلسة)', en: 'EGP 33,000 (EGP 3,300 per session)' } },
+    ],
+    outcome: {
+      ar: 'تمت تغطية رحلة العلاج كاملة لعدد ١٠ جلسات طبية والأدوية والكريمات اللازمة.',
+      en: 'All 10 medical sessions, medications, and required creams were covered in full.',
+    },
+  },
+  {
+    id: 'saba',
+    name: { ar: 'صبا', en: 'Saba' },
+    meta: { ar: 'طفلة من غزة', en: 'A child from Gaza' },
+    kind: { ar: 'رعاية وعلاج طبي', en: 'Medical care & sessions' },
+    icon: 'baby',
+    poster: { ar: 'story-saba-ar', en: 'story-saba-en' },
+    headline: { ar: 'رحلة علاج صبا', en: 'Saba’s Treatment Journey' },
+    lead: {
+      ar: 'تعرّضت الطفلة صبا، من غزة، لإصابات متعددة في الجسم جراء قصف، نتج عنها انزلاق بين الفقرات العنقية الأولى والثانية.',
+      en: 'Young Saba, from Gaza, suffered multiple injuries across her body due to shelling, resulting in a herniated disc between the first and second cervical vertebrae.',
+    },
+    body: [
+      {
+        ar: 'أصيبت الطفلة صبا بجروح وإصابات متعددة في الجسم إثر قصف في غزة، ما سبّب لها انزلاقاً بين الفقرات العنقية الأولى والثانية وتطلّب متابعة طبية دقيقة.',
+        en: 'Young Saba sustained multiple injuries across her body due to shelling in Gaza, resulting in a herniated disc between the first and second cervical vertebrae that required close medical care.',
+      },
+      {
+        ar: 'تكفّلت جمعية أخوين الخيرية بكامل رحلة علاجها، والتي شملت ١٠ جلسات طبية بالحقن والكريمات ومستلزمات الجلسة ومساهمة الانتقالات، بتكلفة ٢٬٢٤٠ جنيهاً للجلسة الواحدة، وبإجمالي ٢٢٬٤٠٠ جنيه.',
+        en: 'Akhawein Charity Association sponsored her full treatment journey, covering 10 medical sessions of injections and creams, session supplies, and a transportation contribution at 2,240 EGP per session, totaling 22,400 EGP.',
+      },
+    ],
+    facts: [
+      { icon: 'map-pin', label: { ar: 'المكان', en: 'Place' }, value: { ar: 'غزة', en: 'Gaza' } },
+      { icon: 'activity', label: { ar: 'الإصابة', en: 'Injury' }, value: { ar: 'انزلاق بين الفقرات العنقية الأولى والثانية وإصابات متعددة', en: 'Cervical disc herniation (C1–C2) & multiple injuries' } },
+      { icon: 'stethoscope', label: { ar: 'العلاج', en: 'Treatment' }, value: { ar: '١٠ جلسات بالحقن والكريمات والمستلزمات والانتقالات', en: '10 sessions of injections, creams, supplies & transport' } },
+      { icon: 'hand-coins', label: { ar: 'التكلفة', en: 'Cost' }, value: { ar: '٢٢٬٤٠٠ جنيه (٢٬٢٤٠ جنيهاً للجلسة)', en: 'EGP 22,400 (EGP 2,240 per session)' } },
+    ],
+    outcome: {
+      ar: 'تكفّلت الجمعية بكامل رحلة العلاج ومستلزمات الجلسات ومساهمة الانتقالات.',
+      en: 'Her full treatment journey, medical supplies, and transportation were covered.',
+    },
+  },
+  {
+    id: 'qamar',
+    name: { ar: 'قمر', en: 'Qamar' },
+    meta: { ar: 'من غزة · إصابة في الساعد', en: 'From Gaza · forearm injury' },
+    kind: { ar: 'جراحة عظام وترقيع وليزر', en: 'Orthopaedic surgery, grafting & laser' },
+    icon: 'stethoscope',
+    poster: { ar: 'story-qamar-ar', en: 'story-qamar-en' },
+    headline: { ar: 'رحلة علاج قمر', en: 'Qamar’s Treatment Journey' },
+    lead: {
+      ar: 'تعرّضت قمر، من غزة، لكسور مفتوحة في عظمتي الساعد الأيمن مع فقدان في الجلد والأنسجة، استدعت جراحة وتثبيتاً وترقيعاً عظمياً وجلدياً وعلاجاً لآثار الحروق.',
+      en: 'Qamar, from Gaza, suffered open fractures in both bones of her right forearm along with skin and tissue loss, requiring bone fixation surgery, bone and skin grafting, and laser treatment for burn scars.',
+    },
+    body: [
+      {
+        ar: 'عانت قمر من كسور مفتوحة في عظمتي الساعد الأيمن مصحوبة بفقدان في الجلد والأنسجة، ما استدعى تدخلاً جراحياً لتثبيت العظام بشرائح ومسامير وإجراء ترقيع عظمي وجلدي.',
+        en: 'Qamar suffered open fractures in both bones of her right forearm with skin and tissue loss, requiring surgical bone fixation with plates and screws as well as bone and skin grafting.',
+      },
+      {
+        ar: 'كما تلقّت علاجاً لآثار الحروق بالليزر والكريمات الطبية، وبلغ إجمالي المبلغ المدفوع لعلاجها ٢٩٬٢٨٠ جنيهاً.',
+        en: 'She also received treatment for burn scars using laser therapy and medical creams, with the total amount paid for her treatment reaching 29,280 EGP.',
+      },
+    ],
+    facts: [
+      { icon: 'map-pin', label: { ar: 'المكان', en: 'Place' }, value: { ar: 'غزة', en: 'Gaza' } },
+      { icon: 'activity', label: { ar: 'الإصابة', en: 'Injury' }, value: { ar: 'كسور مفتوحة بالساعد الأيمن وفقدان جلد وأنسجة', en: 'Open right forearm fractures with skin & tissue loss' } },
+      { icon: 'stethoscope', label: { ar: 'التدخل', en: 'Treatment' }, value: { ar: 'تثبيت بشرائح ومسامير وترقيع عظمي وجلدي وعلاج بالليزر', en: 'Plates & screws fixation, bone & skin grafting, and laser therapy' } },
+      { icon: 'hand-coins', label: { ar: 'التكلفة', en: 'Cost' }, value: { ar: '٢٩٬٢٨٠ جنيهاً', en: 'EGP 29,280' } },
+    ],
+    outcome: {
+      ar: 'اكتملت الجراحة والترقيع العظمي والجلدي ومتابعة علاج آثار الحروق بالليزر.',
+      en: 'Surgical fixation, bone and skin grafting, and laser burn-scar care were completed.',
+    },
+  },
+  {
+    id: 'ayman',
+    name: { ar: 'أيمن', en: 'Ayman' },
+    meta: { ar: 'من غزة · إصابة في الكتف واليد', en: 'From Gaza · shoulder & hand injury' },
+    kind: { ar: 'تأهيل وعلاج طبيعي', en: 'Rehabilitation & physiotherapy' },
+    icon: 'accessibility',
+    poster: { ar: 'story-ayman-ar', en: 'story-ayman-en' },
+    headline: { ar: 'رحلة علاج أيمن', en: 'Ayman’s Treatment Journey' },
+    lead: {
+      ar: 'تعرّض أيمن، من غزة، لإصابة بطلق ناري في مفصل الكتف الأيمن أدّت إلى إصابة العصب الكُعبري وأثّرت على حركة اليد اليمنى.',
+      en: 'Ayman, from Gaza, sustained a gunshot wound to his right shoulder joint, causing radial nerve injury and affecting the movement of his right hand.',
+    },
+    body: [
+      {
+        ar: 'أُصيب أيمن بطلق ناري في مفصل الكتف الأيمن، ما تسبّب في إصابة العصب الكُعبري وأثّر بشكل مباشر على حركة يده اليمنى وقدرته على استخدامها.',
+        en: 'Ayman suffered a gunshot wound to his right shoulder joint, resulting in radial nerve injury that affected the movement of his right hand.',
+      },
+      {
+        ar: 'استدعت حالته جلسات علاج طبيعي منتظمة لاستعادة الحركة، وقد تكفّلت جمعية أخوين الخيرية بدعم رحلة علاجه بتكلفة إجمالية بلغت ١٢٬٦٠٠ جنيه.',
+        en: 'His condition required physical therapy sessions, and Akhawein Charity Association covered his treatment journey at a total cost of 12,600 EGP.',
+      },
+    ],
+    facts: [
+      { icon: 'map-pin', label: { ar: 'المكان', en: 'Place' }, value: { ar: 'غزة', en: 'Gaza' } },
+      { icon: 'activity', label: { ar: 'الإصابة', en: 'Injury' }, value: { ar: 'طلق ناري بالكتف الأيمن وإصابة العصب الكُعبري', en: 'Right shoulder gunshot wound & radial nerve injury' } },
+      { icon: 'stethoscope', label: { ar: 'العلاج', en: 'Treatment' }, value: { ar: 'جلسات علاج طبيعي وتأهيل لحركة اليد', en: 'Physical therapy sessions for hand mobility' } },
+      { icon: 'hand-coins', label: { ar: 'التكلفة', en: 'Cost' }, value: { ar: '١٢٬٦٠٠ جنيه', en: 'EGP 12,600' } },
+    ],
+    outcome: {
+      ar: 'تم دعم رحلة العلاج الطبيعي كاملة لتأهيل واستعادة حركة اليد اليمنى.',
+      en: 'His physical therapy journey was covered to restore movement in his right hand.',
+    },
+  },
+  {
+    id: 'aya',
+    name: { ar: 'آية', en: 'Aya' },
+    meta: { ar: 'جراحة عظام وعلاج طبيعي', en: 'Orthopaedic & physiotherapy' },
+    kind: { ar: 'جراحة عظام وتأهيل', en: 'Orthopaedic surgery & rehab' },
+    icon: 'heart-handshake',
+    poster: { ar: 'story-aya-ar', en: 'story-aya-en' },
+    headline: { ar: 'رحلة علاج آية', en: 'Aya’s Treatment Journey' },
+    lead: {
+      ar: 'تعرّضت آية لكسر قديم غير ملتئم بعظمة العضد الأيمن وآخر بعظمة الساق اليمنى، وتكفّلت الجمعية بدعم ١٠ جلسات علاج وتأهيل بعد الجراحة.',
+      en: 'Aya suffered old non-union fractures of the right humerus and right tibia, and Akhawein Charity Association covered 10 post-surgical treatment sessions.',
+    },
+    body: [
+      {
+        ar: 'عانت آية من كسر قديم غير ملتئم بعظمة العضد الأيمن تم علاجه بردّ مفتوح وتثبيت بشريحة ذاتية الانغلاق، بالإضافة إلى كسر قديم غير ملتئم بعظمة الساق اليمنى تم تثبيته بمسمار نخاعي تشابكي.',
+        en: 'Aya suffered an old non-union fracture of the right humerus treated with open reduction and internal fixation using a locking plate, alongside an old non-union fracture of the right tibia fixed with an interlocking intramedullary nail.',
+      },
+      {
+        ar: 'تكفّلت جمعية أخوين الخيرية بدعم رحلة علاجها لعدد ١٠ جلسات بتكلفة ٢٬٢٤٠ جنيهاً للجلسة الواحدة (شاملة الجلسة، الحقن والكريمات والمستلزمات، ومساهمة الانتقالات)، وبإجمالي ٢٢٬٤٠٠ جنيه.',
+        en: 'Akhawein Charity Association covered her treatment journey for 10 sessions at a cost of 2,240 EGP per session (including the session, injections, creams, medical supplies, and transportation contribution), totaling 22,400 EGP.',
+      },
+    ],
+    facts: [
+      { icon: 'activity', label: { ar: 'الإصابة', en: 'Injury' }, value: { ar: 'كسور قديمة غير ملتئمة بالعضد والساق اليمنى', en: 'Non-union fractures of right humerus & right tibia' } },
+      { icon: 'stethoscope', label: { ar: 'التدخل', en: 'Intervention' }, value: { ar: 'شريحة ذاتية الانغلاق ومسمار نخاعي تشابكي و١٠ جلسات', en: 'Locking plate, intramedullary nail & 10 rehab sessions' } },
+      { icon: 'hand-heart', label: { ar: 'ما شملته الرعاية', en: 'Covered care' }, value: { ar: 'الجلسات والحقن والكريمات والمستلزمات والانتقالات', en: 'Sessions, injections, creams, supplies & transport' } },
+      { icon: 'hand-coins', label: { ar: 'التكلفة', en: 'Cost' }, value: { ar: '٢٢٬٤٠٠ جنيه (٢٬٢٤٠ جنيهاً للجلسة)', en: 'EGP 22,400 (EGP 2,240 per session)' } },
+    ],
+    outcome: {
+      ar: 'تمت تغطية الجلسات العلاجية العشر ومستلزماتها الطبية والانتقالات بالكامل.',
+      en: 'All 10 treatment sessions, medical supplies, and transportation were covered in full.',
     },
   },
 ];
