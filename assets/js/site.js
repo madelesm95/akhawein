@@ -1571,5 +1571,305 @@
     if (!overlay || !overlay.classList.contains('active')) return;
     if (e.key === 'Escape') closeProgramModal();
   });
+  /* ---------- Cause hero (home) ---------- */
+  const causeHero = $('[data-cause-hero]');
+  if (causeHero) {
+    const slides = $$('[data-cause-slide]', causeHero);
+    const tabs = $$('[data-cause-tab]', causeHero);
+    const underline = $('[data-cause-underline]', causeHero);
+    const cta = $('[data-cause-cta]', causeHero);
+    const live = $('[data-cause-live]', causeHero);
+    const stage = $('[data-cause-stage]', causeHero);
+    const LAYERS = ['word', 'shadow', 'door', 'fruit', 'corner'];
+    const FACTORS = [0.4, 0.3, 0.15, 0.55, 0.75];
+    const layers = slides.map((slide) => LAYERS.map((key) => $(`[data-cause-layer="${key}"]`, slide)));
+    const words = slides.map((slide) => $('[data-cause-word]', slide));
+    const DURATION = 970;
+    const AUTOPLAY = Number(causeHero.dataset.causeAutoplay) || 2600;
+    const IDLE = Number(causeHero.dataset.causeIdle) || 6000;
+    const mobileQuery = window.matchMedia('(max-width: 560px), (max-width: 1100px) and (orientation: portrait)');
+    let current = 0;
+    let busy = false;
+    let started = false;
+    let lastAction = performance.now();
+    let hovered = false;
+    let focused = false;
+
+    // Coverage table from the reference panel wipe: slow start, fast middle,
+    // soft settle. Smoothstep between the measured points.
+    const COVER = [
+      [0, 0], [0.031, 0.006], [0.134, 0.012], [0.206, 0.023], [0.278, 0.047],
+      [0.34, 0.07], [0.412, 0.105], [0.485, 0.158], [0.546, 0.246], [0.583, 0.55],
+      [0.62, 0.825], [0.69, 0.9], [0.79, 0.94], [0.85, 0.956], [0.93, 0.975], [1, 1],
+    ];
+    function coverAt(t) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      for (let i = 1; i < COVER.length; i++) {
+        const [t1, c1] = COVER[i];
+        if (t <= t1) {
+          const [t0, c0] = COVER[i - 1];
+          const k = (t - t0) / (t1 - t0);
+          const s = k * k * (3 - 2 * k);
+          return c0 + (c1 - c0) * s;
+        }
+      }
+      return 1;
+    }
+    const easeOutQuad = (p) => 1 - (1 - p) * (1 - p);
+
+    function placeUnderline(animate) {
+      const active = tabs[current];
+      if (!active || !underline) return;
+      const animated = animate && !reduceMotion;
+      if (!animated) underline.style.transition = 'none';
+      underline.style.width = `${active.offsetWidth}px`;
+      underline.style.transform = `translateX(${active.offsetLeft}px)`;
+      if (!animated) {
+        void underline.offsetWidth;
+        underline.style.transition = '';
+      }
+    }
+
+    function layout() {
+      const w = causeHero.clientWidth;
+      const h = causeHero.clientHeight;
+      if (!w || !h) return;
+      const mobile = mobileQuery.matches;
+      const du = Math.min(w / 1440, h / 900);
+      const u = Math.max(0.05, mobile ? Math.min(w / 400, h / 760) : du);
+      const n = mobile ? 1 : Math.min(1.3, Math.max(0.5, du));
+      causeHero.style.setProperty('--u', `${u.toFixed(4)}px`);
+      causeHero.style.setProperty('--fy', '0px');
+      causeHero.style.setProperty('--n', `${n.toFixed(4)}px`);
+
+      // Measure the word as rendered, then scale it down to the widest it may
+      // be. Measuring the live element (instead of a canvas) keeps variable
+      // fonts and optical sizing exact.
+      const base = 400;
+      const target = mobile ? 372 : 1240;
+      words.forEach((word) => {
+        if (!word) return;
+        let size = base;
+        word.style.setProperty('--word-size', String(size));
+        word.style.setProperty('--word-tracking', '0.005em');
+        // Optical sizing makes width slightly non-linear in font size, so
+        // refine a couple of times until the word sits inside the target.
+        for (let pass = 0; pass < 5; pass += 1) {
+          const width = word.getBoundingClientRect().width / u;
+          if (width <= target * 1.005) break;
+          size *= target / width;
+          word.style.setProperty('--word-size', size.toFixed(1));
+          word.style.setProperty('--word-tracking', '0.002em');
+        }
+        word.style.setProperty('--word-top', mobile ? '100' : '108');
+      });
+
+      placeUnderline(false);
+    }
+
+    function updateUI(index, announce) {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const slide = slides[index];
+      if (!slide) return;
+      if (cta && slide.dataset.causeHref) cta.setAttribute('href', slide.dataset.causeHref);
+      if (live && announce) live.textContent = slide.dataset.causeTitle || '';
+    }
+
+    function goTo(next, dir, user) {
+      if (busy || slides.length < 2) return;
+      const target = ((next % slides.length) + slides.length) % slides.length;
+      if (target === current) return;
+      const from = slides[current];
+      const to = slides[target];
+      const fromLayers = layers[current];
+      const toLayers = layers[target];
+      const frame = $('[data-cause-frame]', from);
+      const frameW = frame ? frame.offsetWidth : causeHero.clientWidth;
+
+      busy = true;
+      if (user) lastAction = performance.now();
+      to.classList.add('is-active');
+      to.style.zIndex = '1';
+      from.style.zIndex = '2';
+      to.removeAttribute('inert');
+      to.setAttribute('aria-hidden', 'false');
+      updateUI(target, Boolean(user));
+      placeUnderline(true);
+
+      // In RTL the wipe mirrors: the old panel drifts right and the new one
+      // enters from the left, matching the reading direction.
+      const sweep = rtl ? -1 : 1;
+      const d = (dir < 0 ? -1 : 1) * sweep;
+
+      const finish = () => {
+        from.classList.remove('is-active');
+        from.style.zIndex = '';
+        from.style.clipPath = '';
+        from.setAttribute('aria-hidden', 'true');
+        from.setAttribute('inert', '');
+        fromLayers.forEach((layer) => { if (layer) layer.style.transform = ''; });
+        to.style.zIndex = '';
+        toLayers.forEach((layer) => { if (layer) layer.style.transform = ''; });
+        current = target;
+        busy = false;
+        placeUnderline(true);
+      };
+
+      if (reduceMotion) {
+        finish();
+        return;
+      }
+
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        const c = coverAt(t);
+        from.style.clipPath = d > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+        fromLayers.forEach((layer) => {
+          if (layer) layer.style.transform = `translateX(${-d * c * 0.14 * frameW}px)`;
+        });
+        const k = easeOutQuad(Math.min(1, Math.max(0, (t - 0.5) / 0.42)));
+        toLayers.forEach((layer, i) => {
+          if (layer) layer.style.transform = `translateX(${d * (1 - k) * FACTORS[i] * frameW}px)`;
+        });
+        if (t < 1) requestAnimationFrame(tick);
+        else finish();
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function playIntro() {
+      if (started) return;
+      started = true;
+      causeHero.classList.remove('is-intro');
+      if (reduceMotion) return;
+      layers[current].forEach((layer, i) => {
+        if (!layer) return;
+        const anim = layer.animate(
+          [{ transform: `translateX(${FACTORS[i] * 100}%)` }, { transform: 'translateX(0%)' }],
+          { duration: 900, easing: 'cubic-bezier(0.22,0.8,0.3,1)', fill: 'both' },
+        );
+        anim.onfinish = () => anim.cancel();
+      });
+      $$('[data-cause-rise]', causeHero).forEach((el) => {
+        const delay = Number(el.getAttribute('data-cause-rise')) || 0;
+        el.animate(
+          [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+          { duration: 1000, delay, easing: 'cubic-bezier(0.22,0.8,0.3,1)', fill: 'both' },
+        );
+      });
+    }
+
+    // Staggered idle bobbing, a fresh rhythm on every visit.
+    $$('.cause-piece__bob', causeHero).forEach((el) => {
+      el.style.animationDuration = `${(3.2 + Math.random() * 1.8).toFixed(2)}s`;
+      el.style.animationDelay = `${(-Math.random() * 4).toFixed(2)}s`;
+    });
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        const dir = i > current ? 1 : -1;
+        goTo(i, dir, true);
+      });
+    });
+    const prevBtn = $('[data-cause-prev]', causeHero);
+    const nextBtn = $('[data-cause-next]', causeHero);
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(current - 1, -1, true));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(current + 1, 1, true));
+
+    causeHero.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const forward = rtl ? e.key === 'ArrowLeft' : e.key === 'ArrowRight';
+        e.preventDefault();
+        goTo(current + (forward ? 1 : -1), forward ? 1 : -1, true);
+      }
+    });
+
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    if (stage) {
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        tracking = true;
+      });
+    }
+    window.addEventListener('pointerup', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)) return;
+      const forward = rtl ? dx > 0 : dx < 0;
+      goTo(current + (forward ? 1 : -1), forward ? 1 : -1, true);
+    });
+    window.addEventListener('pointercancel', () => { tracking = false; });
+
+    // Only a real mouse pauses the show; a touch tap should not stop autoplay.
+    causeHero.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovered = true; });
+    causeHero.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse' || e.pointerType === '') hovered = false;
+    });
+    causeHero.addEventListener('focusin', () => { focused = true; });
+    causeHero.addEventListener('focusout', (e) => {
+      if (!causeHero.contains(e.relatedTarget)) focused = false;
+    });
+
+    window.setInterval(() => {
+      if (document.hidden || busy || hovered || focused) return;
+      if (performance.now() - lastAction < IDLE) return;
+      goTo(current + 1, 1);
+    }, AUTOPLAY);
+
+    // The hero fills the viewport that is left under everything above it
+    // (utility bar, announcement bar, header).
+    const stickyTop = $('.sticky-top-wrap');
+    const syncHeight = () => {
+      const top = Math.round(causeHero.getBoundingClientRect().top + window.scrollY);
+      if (top > 0) causeHero.style.setProperty('--hero-top', `${top}px`);
+    };
+    syncHeight();
+
+    causeHero.classList.add('is-intro');
+    updateUI(0, false);
+    layout();
+
+    let failsafe = 0;
+    const startIntro = () => {
+      window.clearTimeout(failsafe);
+      layout();
+      playIntro();
+    };
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startIntro, startIntro);
+    } else {
+      startIntro();
+    }
+    failsafe = window.setTimeout(startIntro, 3000);
+    // A webfont that arrives after fonts.ready (e.g. a late display face)
+    // changes the ink width; re-measure as soon as any font finishes loading.
+    if (document.fonts && document.fonts.addEventListener) {
+      document.fonts.addEventListener('loadingdone', () => layout());
+    }
+    window.setTimeout(() => layout(), 2200);
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => { syncHeight(); layout(); }, 120);
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    if ('ResizeObserver' in window && stickyTop) {
+      new ResizeObserver(() => { syncHeight(); layout(); }).observe(stickyTop);
+    }
+  }
 
 })();

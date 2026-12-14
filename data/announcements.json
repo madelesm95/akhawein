@@ -1,7 +1,23 @@
 [
   {
-    "id": "ann-mwjnfh0w7e7e3e",
+    "id": "ann-food-friday-2026-12-18",
     "active": "TRUE",
+    "start": "2026-12-14",
+    "end": "2026-12-18",
+    "priority": "200",
+    "tag_ar": "إطعام",
+    "tag_en": "Food drive",
+    "text_ar": "حملة إطعام يوم الجمعة الموافق 18/12/2026 شاركنا الأجر — تبرّع أو تطوّع معنا.",
+    "text_en": "Food drive on Friday, 18/12/2026. Share the reward — donate or volunteer with us.",
+    "url": "/causes#cause-meals",
+    "link_ar": "ساهم بالإطعام",
+    "link_en": "Donate meals",
+    "tone": "green",
+    "updated_at": "2026-12-14T17:28:12.216Z"
+  },
+  {
+    "id": "ann-mwjnfh0w7e7e3e",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "65",
@@ -13,11 +29,11 @@
     "link_ar": "وفّر جهازاً",
     "link_en": "Provide an aid",
     "tone": "navy",
-    "updated_at": "2026-11-16T19:20:55.282Z"
+    "updated_at": "2026-12-14T17:37:05.426Z"
   },
   {
     "id": "ann-mwjgodi5da75e5",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "100",
@@ -29,11 +45,11 @@
     "link_ar": "تبرّع الآن",
     "link_en": "Donate now",
     "tone": "red",
-    "updated_at": "2026-11-16T19:19:47.574Z"
+    "updated_at": "2026-12-14T17:37:03.146Z"
   },
   {
     "id": "ann-afghani-protocol",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "100",
@@ -45,11 +61,11 @@
     "link_ar": "عرض الحالات",
     "link_en": "",
     "tone": "gold",
-    "updated_at": "2026-11-16T17:52:02.497Z"
+    "updated_at": "2026-12-14T17:37:00.941Z"
   },
   {
     "id": "ann-gaza-relief",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "100",
@@ -61,11 +77,11 @@
     "link_ar": "تبرّع الآن",
     "link_en": "Donate now",
     "tone": "red",
-    "updated_at": "2026-11-16T19:19:14.561Z"
+    "updated_at": "2026-12-14T17:36:35.818Z"
   },
   {
     "id": "ann-relief",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "95",
@@ -77,11 +93,11 @@
     "link_ar": "فرّج كربة",
     "link_en": "Relieve distress",
     "tone": "red",
-    "updated_at": "2026-11-16T19:19:18.150Z"
+    "updated_at": "2026-12-14T17:36:39.176Z"
   },
   {
     "id": "ann-orphans",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "90",
@@ -93,11 +109,11 @@
     "link_ar": "اكفل يتيمًا",
     "link_en": "Sponsor a child",
     "tone": "gold",
-    "updated_at": "2026-11-16T19:19:20.696Z"
+    "updated_at": "2026-12-14T17:36:41.330Z"
   },
   {
     "id": "ann-meals",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "85",
@@ -109,11 +125,11 @@
     "link_ar": "ساهم بالإطعام",
     "link_en": "Donate meals",
     "tone": "green",
-    "updated_at": "2026-11-16T19:19:23.388Z"
+    "updated_at": "2026-12-14T17:36:44.318Z"
   },
   {
     "id": "ann-dialysis",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "80",
@@ -125,11 +141,11 @@
     "link_ar": "ساهم",
     "link_en": "Contribute",
     "tone": "green",
-    "updated_at": "2026-11-16T19:19:25.364Z"
+    "updated_at": "2026-12-14T17:36:47.288Z"
   },
   {
     "id": "ann-brides",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "75",
@@ -141,11 +157,11 @@
     "link_ar": "جهّز عروسة",
     "link_en": "Support a bride",
     "tone": "gold",
-    "updated_at": "2026-11-16T19:19:27.986Z"
+    "updated_at": "2026-12-14T17:36:49.524Z"
   },
   {
     "id": "ann-winter",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "70",
@@ -157,11 +173,11 @@
     "link_ar": "تبرّع",
     "link_en": "Donate",
     "tone": "navy",
-    "updated_at": "2026-11-16T19:19:30.206Z"
+    "updated_at": "2026-12-14T17:36:54.123Z"
   },
   {
     "id": "ann-mobility",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "65",
@@ -173,11 +189,11 @@
     "link_ar": "وفّر جهازاً",
     "link_en": "Provide an aid",
     "tone": "navy",
-    "updated_at": "2026-11-16T19:19:32.884Z"
+    "updated_at": "2026-12-14T17:36:56.580Z"
   },
   {
     "id": "ann-story-moayad",
-    "active": "TRUE",
+    "active": "FALSE",
     "start": "",
     "end": "",
     "priority": "60",
@@ -189,7 +205,7 @@
     "link_ar": "اقرأ القصة",
     "link_en": "Read story",
     "tone": "gold",
-    "updated_at": "2026-11-16T19:19:35.110Z"
+    "updated_at": "2026-12-14T17:36:58.877Z"
   },
   {
     "id": "ann-omneya",

@@ -1,6 +1,7 @@
 import { html } from '../lib/html.mjs';
 import { icon, img, sectionHead, button, accountDetails, verse, telHref, largestImage } from '../lib/components.mjs';
 import { causeCard, programCard, mediaTile } from '../lib/cards.mjs';
+import { causeHeroSection } from '../lib/cause-hero.mjs';
 import { site, ui } from '../content/site.mjs';
 import { causes } from '../content/causes.mjs';
 import { programs, pillars } from '../content/programs.mjs';
@@ -17,16 +18,6 @@ const T = {
     ar: 'جمعية أخوين الخيرية، جمعية أهلية مصرية مشهرة برقم ٧٧٠٢ لسنة ٢٠٠٩ وذات نفع عام، تعمل على كفالة الأيتام ورعاية الأسر الأكثر احتياجاً والخدمات الصحية والتعليمية.',
     en: 'Akhawein Charity is a registered Egyptian non-profit (No. 7702 of 2009) with public-benefit status, sponsoring orphans and supporting families in need with health and education programmes.',
   },
-  kicker: { ar: 'يدٌ بالعطاء · يدٌ بالنماء · يدٌ بالدعاء', en: 'A hand that gives · a hand that builds · a hand that prays' },
-  heroTitleA: { ar: 'معاً نصنع', en: 'Together, we build' },
-  heroTitleB: { ar: 'الأمل', en: 'hope' },
-  heroLead: {
-    ar: 'نعمل يداً بيد لرفع المستوى المعيشي والتعليمي والصحي للأسر الأكثر احتياجاً، وكفالة الأيتام ورعاية كبار السن في محافظات مصر.',
-    en: 'Hand in hand, we improve the living, education and health conditions of families in need, sponsor orphans and care for the elderly across Egypt.',
-  },
-  ourWork: { ar: 'تعرّف على عملنا', en: 'See our work' },
-  years: { ar: 'عاماً من العطاء', en: 'years of giving' },
-  heroCaption: { ar: 'متطوعو أخوين في جولة ميدانية', en: 'Akhawein volunteers on a field round' },
   impactEyebrow: { ar: 'أثرنا بالأرقام', en: 'Our impact' },
   impactTitle: { ar: 'عطاء يُقاس بحياة الناس', en: 'Giving measured in people’s lives' },
   impactNote: { ar: 'وفق سجلات الجمعية المعلنة', en: 'As published in Akhawein’s records' },
@@ -82,7 +73,6 @@ const T = {
 };
 
 export default function home(ctx) {
-  const years = new Date().getFullYear() - site.founded;
   const general = findAccount('general');
   const caf = protocols.find((p) => p.id === 'caf');
   const featuredMedia = ['volunteers-walk', 'meals-prep', 'fayoum-honoring', 'orphan-tanoura', 'fayoum-graduates']
@@ -94,33 +84,7 @@ export default function home(ctx) {
   const honorsCount = certificates.filter((c) => c.group !== 'memorial').length;
 
   const body = html`
-<section class="hero">
-  <div class="container hero__grid">
-    <div class="hero__content">
-      <p class="hero__kicker">${ctx.t(T.kicker)}</p>
-      <h1 class="hero__title">${ctx.t(T.heroTitleA)} <span class="hero__accent">${ctx.t(T.heroTitleB)}</span></h1>
-      <p class="hero__lead">${ctx.t(T.heroLead)}</p>
-      <div class="hero__actions">
-        ${button(ctx, { href: ctx.url('donations'), label: ui.donateLong, iconName: 'heart', size: 'lg' })}
-        ${button(ctx, { href: ctx.url('activities'), label: T.ourWork, variant: 'ghost', iconEnd: 'arrow-right', size: 'lg' })}
-      </div>
-      <ul class="hero__trust">
-        <li>${icon(ctx, 'landmark')}<span>${ctx.t(site.registration)}</span></li>
-        <li>${icon(ctx, 'scroll-text')}<span>${ctx.t(site.publicBenefit)}</span></li>
-        <li>${icon(ctx, 'shield-check')}<span>${ctx.t(site.supervisor)}</span></li>
-      </ul>
-    </div>
-    <div class="hero__media reveal" style="--reveal-delay: 180ms">
-      <figure class="hero__photo hero__photo--main">${img(ctx, 'volunteers-walk', { alt: ctx.t(T.heroCaption), sizes: '(min-width: 1100px) 340px, 50vw', eager: true })}</figure>
-      <figure class="hero__photo hero__photo--a">${img(ctx, 'meals-prep', { alt: '', sizes: '(min-width: 1100px) 280px, 40vw' })}</figure>
-      <figure class="hero__photo hero__photo--b">${img(ctx, 'volunteers-group', { alt: '', sizes: '(min-width: 1100px) 280px, 40vw' })}</figure>
-      <div class="hero__badge">
-        <span class="hero__badge-num"><span data-count="${years}">${ctx.num(years)}</span>+</span>
-        <span class="hero__badge-text">${ctx.t(T.years)}</span>
-      </div>
-    </div>
-  </div>
-</section>
+${causeHeroSection(ctx)}
 
 <section class="impact" aria-labelledby="impact-title">
   <div class="container">

@@ -33,8 +33,23 @@ export const announcements = {
   // The /admin panel can insert these rows into an empty sheet in one click.
   fallback: [
     {
-      id: 'ann-afghani-protocol',
+      id: 'ann-food-friday-2026-12-18',
       active: true,
+      start: '2026-12-14',
+      end: '2026-12-18',
+      priority: 200,
+      tag: { ar: 'إطعام', en: 'Food drive' },
+      text: {
+        ar: 'حملة إطعام يوم الجمعة الموافق 18/12/2026 شاركنا الأجر — تبرّع أو تطوّع معنا.',
+        en: 'Food drive on Friday, 18/12/2026. Share the reward — donate or volunteer with us.',
+      },
+      url: '/causes#cause-meals',
+      linkLabel: { ar: 'ساهم بالإطعام', en: 'Donate meals' },
+      tone: 'green',
+    },
+    {
+      id: 'ann-afghani-protocol',
+      active: false,
       priority: 100,
       tag: { ar: 'بروتوكول تعاون', en: 'Partnership' },
       text: {
