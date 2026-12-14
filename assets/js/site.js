@@ -1823,7 +1823,7 @@
     });
 
     window.setInterval(() => {
-      if (document.hidden || busy || hovered || focused) return;
+      if (document.hidden || busy) return;
       if (performance.now() - lastAction < IDLE) return;
       goTo(current + 1, 1);
     }, AUTOPLAY);

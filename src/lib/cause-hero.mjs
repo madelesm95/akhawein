@@ -82,11 +82,6 @@ export function causeHeroSection(ctx) {
       <a class="cause-hero__all" href="${ctx.url('causes')}" data-cause-rise="410">${ctx.t(T.allCauses)}${icon(ctx, fwd)}</a>
     </div>
 
-    <div class="cause-hero__tabs" role="group" aria-label="${ctx.t(T.tabsLabel)}" data-cause-rise="330">
-      ${slides.map((s, i) => html`<button type="button" class="cause-hero__tab${i === 0 ? ' is-active' : ''}" data-cause-tab="${i}" aria-pressed="${i === 0 ? 'true' : 'false'}">${ctx.t(s.word)}</button>`)}
-      <span class="cause-hero__underline" data-cause-underline aria-hidden="true"></span>
-    </div>
-
     <a class="cause-hero__cta" href="${ctaHref}" data-cause-cta data-cause-rise="570">${ctx.t(T.donate)}${icon(ctx, fwd)}</a>
 
     <button type="button" class="cause-hero__arrow cause-hero__prev" data-cause-prev aria-label="${ctx.t(T.prev)}" title="${ctx.t(T.prev)}" data-cause-rise="490">${icon(ctx, back)}</button>
