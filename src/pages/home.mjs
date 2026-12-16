@@ -1,7 +1,8 @@
 import { html } from '../lib/html.mjs';
 import { icon, img, sectionHead, button, accountDetails, verse, telHref, largestImage } from '../lib/components.mjs';
-import { causeCard, programCard, mediaTile } from '../lib/cards.mjs';
+import { causeCard, mediaTile } from '../lib/cards.mjs';
 import { causeHeroSection } from '../lib/cause-hero.mjs';
+import { programShowcase } from '../lib/program-showcase.mjs';
 import { site, ui } from '../content/site.mjs';
 import { causes } from '../content/causes.mjs';
 import { programs, pillars } from '../content/programs.mjs';
@@ -148,14 +149,13 @@ ${causeHeroSection(ctx)}
   </div>
 </section>
 
-<section class="section" aria-labelledby="programs-title">
-  <div class="container">
-    ${sectionHead(ctx, { eyebrow: T.programsEyebrow, title: T.programsTitle, lead: T.programsLead, id: 'programs-title', action: button(ctx, { href: ctx.url('activities'), label: T.allPrograms, variant: 'secondary', iconEnd: 'arrow-right' }) })}
-    <div class="program-grid" data-lightbox-group>
-      ${programs.slice(0, 8).map((p, i) => programCard(ctx, p, { withImage: true, withActivities: true, revealDelay: i * 60 }))}
-    </div>
-  </div>
-</section>
+${programShowcase(ctx, programs, {
+  eyebrow: T.programsEyebrow,
+  title: T.programsTitle,
+  lead: T.programsLead,
+  allLabel: T.allPrograms,
+  allHref: ctx.url('activities'),
+})}
 
 <section class="section section--tint" aria-labelledby="media-title">
   <div class="container">

@@ -1872,4 +1872,1289 @@
     }
   }
 
+  /* ---------- Program showcase (home): inverse-fisheye horizontal scroll list ---------- */
+  function initProgramShowcase(root) {
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const smoothstep = (edge0, edge1, x) => {
+      const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const drawRoundedRect = (c, x, y, w, h, r) => {
+      const rr = Math.min(typeof r === 'number' ? r : 0, Math.min(w, h) / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.lineTo(x + w - rr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rr);
+      c.lineTo(x + w, y + h - rr);
+      c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      c.lineTo(x + rr, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rr);
+      c.lineTo(x, y + rr);
+      c.quadraticCurveTo(x, y, x + rr, y);
+      c.closePath();
+    };
+    const truncateText = (c, text, maxWidth) => {
+      if (c.measureText(text).width <= maxWidth) return text;
+      let out = text;
+      while (out.length > 1 && c.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      return out.trimEnd() + '…';
+    };
+    const wrapLines = (c, text, maxWidth, maxLines) => {
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      const pushLongWord = (word) => {
+        let part = '';
+        for (const ch of Array.from(word)) {
+          if (part && c.measureText(part + ch).width > maxWidth) {
+            lines.push(part);
+            part = ch;
+          } else {
+            part += ch;
+          }
+        }
+        return part;
+      };
+      for (const word of words) {
+        if (!line) {
+          line = c.measureText(word).width > maxWidth ? pushLongWord(word) : word;
+          continue;
+        }
+        const next = line + ' ' + word;
+        if (c.measureText(next).width <= maxWidth) {
+          line = next;
+        } else {
+          lines.push(line);
+          line = c.measureText(word).width > maxWidth ? pushLongWord(word) : word;
+        }
+      }
+      if (line) lines.push(line);
+      if (lines.length <= maxLines) return lines;
+      const kept = lines.slice(0, maxLines);
+      kept[maxLines - 1] = truncateText(c, kept[maxLines - 1] + '…', maxWidth);
+      return kept;
+    };
+    const drawArrow = (c, cx, cy, dir, len, lineWidth, color) => {
+      const half = len / 2;
+      const head = Math.max(2.5, len * 0.34);
+      c.save();
+      c.strokeStyle = color;
+      c.lineWidth = lineWidth;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(cx - dir * half, cy);
+      c.lineTo(cx + dir * half, cy);
+      c.moveTo(cx + dir * half - dir * head, cy - head);
+      c.lineTo(cx + dir * half, cy);
+      c.lineTo(cx + dir * half - dir * head, cy + head);
+      c.stroke();
+      c.restore();
+    };
+
+    const stage = $('[data-showcase-stage]', root);
+    const canvas = $('[data-showcase-canvas]', root);
+    const fallback = $('[data-showcase-fallback]', root);
+    const dataEl = $('[data-showcase-data]', root);
+    if (!stage || !canvas || !fallback || !dataEl) return;
+    let items;
+    try { items = JSON.parse(dataEl.textContent || '[]'); } catch { items = null; }
+    if (!Array.isArray(items) || !items.length) return;
+    const total = items.length;
+
+    const indexEl = $('[data-showcase-index]', root);
+    const titleEl = $('[data-showcase-active-title]', root);
+    const badgeEl = $('[data-showcase-active-badge]', root);
+    const openBtn = $('[data-showcase-open]', root);
+    const prevBtn = $('[data-showcase-prev]', root);
+    const nextBtn = $('[data-showcase-next]', root);
+    const liveEl = $('[data-showcase-live]', root);
+    const fallbackCards = $$('[data-showcase-card]', fallback);
+    const cardLabels = fallbackCards.map((c) => c.getAttribute('aria-label') || '');
+    const lang = root.dataset.showcaseLang || doc.lang || 'ar';
+    const isRtl = (root.dataset.showcaseDir || doc.dir) === 'rtl';
+    const spatial = isRtl ? -1 : 1;
+    const numberFmt = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { minimumIntegerDigits: 2, useGrouping: false });
+
+    let mode = 'fallback';
+    let renderer = null;
+    let showcaseIO = null;
+    let uiIndex = 0;
+    let fallbackRaf = 0;
+    let suppressScrollSync = false;
+    let suppressTimer = 0;
+
+    const applyUI = (index, announce) => {
+      const i = ((index % total) + total) % total;
+      uiIndex = i;
+      const item = items[i];
+      if (indexEl) indexEl.textContent = numberFmt.format(i + 1);
+      if (badgeEl) badgeEl.textContent = item.badge;
+      if (titleEl) titleEl.textContent = item.title;
+      if (openBtn) openBtn.setAttribute('aria-label', cardLabels[i] || `${item.cta}: ${item.title}`);
+      if (announce && liveEl) liveEl.textContent = `${numberFmt.format(i + 1)} / ${numberFmt.format(total)} — ${item.title}`;
+      fallbackCards.forEach((card, k) => card.classList.toggle('is-active', k === i));
+    };
+
+    const openIndex = (i) => {
+      const item = items[((i % total) + total) % total];
+      if (!item || typeof window.openProgramModal !== 'function') return;
+      window.openProgramModal(item.id);
+    };
+    const openActive = () => openIndex(uiIndex);
+
+    /* Accessible DOM fallback (and no-WebGL path): a centred, snap-aligned card row. */
+    const centerFallback = (i, smooth) => {
+      const card = fallbackCards[i];
+      if (!card) return;
+      const animate = smooth && !reduceMotion;
+      suppressScrollSync = true;
+      window.clearTimeout(suppressTimer);
+      card.scrollIntoView({ behavior: animate ? 'smooth' : 'auto', inline: 'center', block: 'nearest' });
+      suppressTimer = window.setTimeout(() => { suppressScrollSync = false; }, animate ? 620 : 90);
+    };
+    const navigateFallback = (dir) => {
+      const target = clamp(uiIndex + dir, 0, total - 1);
+      applyUI(target, true);
+      centerFallback(target, true);
+    };
+    fallbackCards.forEach((card, i) => {
+      card.addEventListener('click', () => {
+        applyUI(i, false);
+        openIndex(i);
+      });
+    });
+    fallback.addEventListener('scroll', () => {
+      if (mode !== 'fallback' || suppressScrollSync || fallbackRaf) return;
+      fallbackRaf = requestAnimationFrame(() => {
+        fallbackRaf = 0;
+        if (mode !== 'fallback' || suppressScrollSync) return;
+        const fRect = fallback.getBoundingClientRect();
+        const centerX = fRect.left + fRect.width / 2;
+        let best = uiIndex;
+        let bestDist = Infinity;
+        fallbackCards.forEach((card, i) => {
+          const r = card.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - centerX);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        if (best !== uiIndex) applyUI(best, false);
+      });
+    }, { passive: true });
+
+    const navigate = (dir) => {
+      if (mode === 'webgl' && renderer) renderer.navigate(dir);
+      else navigateFallback(dir);
+    };
+    if (prevBtn) prevBtn.addEventListener('click', () => navigate(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => navigate(1));
+    if (openBtn) openBtn.addEventListener('click', openActive);
+    stage.addEventListener('keydown', (e) => {
+      if (mode !== 'webgl' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const forwardKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+        e.preventDefault();
+        navigate(e.key === forwardKey ? 1 : -1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openActive();
+      }
+    });
+    applyUI(0, false);
+
+    function createWebglCarousel() {
+      let gl = null;
+      try {
+        const contextAttrs = { alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' };
+        gl = canvas.getContext('webgl', contextAttrs) || canvas.getContext('experimental-webgl', contextAttrs);
+      } catch { gl = null; }
+      if (!gl) return null;
+
+      const VERT_SRC = `
+        attribute vec2 aUv;
+        uniform float uPlaneW;
+        uniform float uPlaneH;
+        uniform float uViewportW;
+        uniform float uViewportH;
+        uniform float uCardX;
+        uniform float uCenterY;
+        uniform float uCardHalfH;
+        uniform float uStretch;
+        uniform float uStretchBoost;
+        uniform float uCurveX;
+        uniform float uHover;
+
+        varying vec2 vUv;
+        varying float vNx;
+        varying float vNy;
+        varying float vHover;
+
+        void main() {
+          vUv = aUv;
+          vHover = uHover;
+
+          float hoverScale = 1.0 + uHover * 0.032;
+          vec2 pos = vec2((aUv.x - 0.5) * uPlaneW, (0.5 - aUv.y) * uPlaneH) * hoverScale;
+
+          float worldX = uCardX + pos.x;
+          float nx = worldX / max(1.0, uViewportW * 0.5);
+          float absNx = abs(nx);
+          float ny = clamp(pos.y / max(1.0, uCardHalfH), -1.25, 1.25);
+
+          // Center zone stays optically neutral (flat derivative at nx = 0);
+          // distortion smoothly ramps up toward left and right screen edges.
+          float radial = clamp(absNx, 0.0, 1.35);
+          float ramp = smoothstep(0.14, 1.06, radial);
+          float edgeCurve = pow(ramp, 1.55);
+
+          // Symmetrical vertical elongation & curvature across the strip.
+          float stretchY = 1.0 + uStretch * edgeCurve;
+          float localStretchY = 1.0 + uStretch * uStretchBoost * edgeCurve;
+          float worldY = uCenterY * stretchY + pos.y * localStretchY;
+
+          // Subtle negative-spherical horizontal flare near top/bottom outer edges.
+          float flareX = sign(nx) * uCurveX * (ny * ny) * edgeCurve;
+          worldX += flareX;
+
+          vNx = nx;
+          vNy = ny;
+
+          gl_Position = vec4(
+            worldX / max(1.0, uViewportW * 0.5),
+            worldY / max(1.0, uViewportH * 0.5),
+            0.0,
+            1.0
+          );
+        }
+      `;
+
+      const FRAG_SRC = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+
+        uniform sampler2D uMap;
+        uniform float uChromatic;
+        uniform float uBlur;
+        uniform float uEdgeFade;
+        uniform float uOpacity;
+
+        varying vec2 vUv;
+        varying float vNx;
+        varying float vNy;
+        varying float vHover;
+
+        vec4 sampleCA(vec2 uv, vec2 caOffset) {
+          vec4 sG = texture2D(uMap, clamp(uv, 0.0, 1.0));
+          if (dot(caOffset, caOffset) < 0.0000001) {
+            return sG;
+          }
+          vec4 sR = texture2D(uMap, clamp(uv + caOffset, 0.0, 1.0));
+          vec4 sB = texture2D(uMap, clamp(uv - caOffset, 0.0, 1.0));
+          return vec4(sR.r, sG.g, sB.b, max(sG.a, max(sR.a, sB.a) * 0.88));
+        }
+
+        void main() {
+          float edgeDist = abs(vNx);
+          // Start blur & chromatic aberration only near outer edges (never slicing through the center card).
+          float blurMask = smoothstep(0.62, 1.08, edgeDist);
+          float caMask = smoothstep(0.68, 1.08, edgeDist);
+
+          float blurStep = uBlur * blurMask * blurMask * 1.45;
+          float caAmount = uChromatic * caMask * caMask;
+          vec2 caOffset = vec2(vNx * 0.85, vNy * 0.20) * caAmount;
+
+          // Branch-free, unrolled 3x3 Gaussian blur (WebGL 1 / ES 2.0 safe).
+          vec4 c00 = sampleCA(vUv + vec2(-blurStep, -blurStep), caOffset);
+          vec4 c10 = sampleCA(vUv + vec2( 0.0,      -blurStep), caOffset);
+          vec4 c20 = sampleCA(vUv + vec2( blurStep, -blurStep), caOffset);
+          vec4 c01 = sampleCA(vUv + vec2(-blurStep,  0.0     ), caOffset);
+          vec4 c11 = sampleCA(vUv,                              caOffset);
+          vec4 c21 = sampleCA(vUv + vec2( blurStep,  0.0     ), caOffset);
+          vec4 c02 = sampleCA(vUv + vec2(-blurStep,  blurStep), caOffset);
+          vec4 c12 = sampleCA(vUv + vec2( 0.0,       blurStep), caOffset);
+          vec4 c22 = sampleCA(vUv + vec2( blurStep,  blurStep), caOffset);
+
+          vec4 blurred =
+            (c00 + c20 + c02 + c22) * 0.0625 +
+            (c10 + c01 + c21 + c12) * 0.125  +
+            c11 * 0.25;
+
+          float edgeFade = 1.0 - uEdgeFade * smoothstep(0.76, 1.15, edgeDist);
+          vec3 col = blurred.rgb * (1.0 + vHover * 0.08) * edgeFade;
+          float alpha = blurred.a * edgeFade * uOpacity;
+
+          if (alpha < 0.004) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `;
+
+      const compileShader = (type, src) => {
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const info = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          console.warn('Program showcase shader compile failed:', info);
+          return null;
+        }
+        return shader;
+      };
+      const loseContext = () => {
+        try {
+          const ext = gl.getExtension('WEBGL_lose_context');
+          if (ext) ext.loseContext();
+        } catch { /* context cleanup is best-effort */ }
+      };
+      const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = vs ? compileShader(gl.FRAGMENT_SHADER, FRAG_SRC) : null;
+      if (!vs || !fs) {
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
+        loseContext();
+        return null;
+      }
+      const program = gl.createProgram();
+      if (!program) {
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        loseContext();
+        return null;
+      }
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.warn('Program showcase shader link failed:', gl.getProgramInfoLog(program));
+        gl.deleteProgram(program);
+        loseContext();
+        return null;
+      }
+      gl.useProgram(program);
+
+      const loc = {};
+      [
+        'uMap', 'uPlaneW', 'uPlaneH', 'uViewportW', 'uViewportH', 'uCardX', 'uCenterY',
+        'uCardHalfH', 'uStretch', 'uStretchBoost', 'uCurveX', 'uChromatic', 'uBlur',
+        'uEdgeFade', 'uHover', 'uOpacity',
+      ].forEach((name) => { loc[name] = gl.getUniformLocation(program, name); });
+      const aUvLoc = gl.getAttribLocation(program, 'aUv');
+
+      const SEG_X = 40;
+      const SEG_Y = 32;
+      const COLS = SEG_X + 1;
+      const ROWS = SEG_Y + 1;
+      const uvData = new Float32Array(COLS * ROWS * 2);
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const k = (y * COLS + x) * 2;
+          uvData[k] = x / SEG_X;
+          uvData[k + 1] = y / SEG_Y;
+        }
+      }
+      const indexData = new Uint16Array(SEG_X * SEG_Y * 6);
+      let idxPtr = 0;
+      for (let y = 0; y < SEG_Y; y++) {
+        for (let x = 0; x < SEG_X; x++) {
+          const a = y * COLS + x;
+          const b = a + 1;
+          const c = a + COLS;
+          const d = c + 1;
+          indexData[idxPtr++] = a; indexData[idxPtr++] = c; indexData[idxPtr++] = b;
+          indexData[idxPtr++] = b; indexData[idxPtr++] = c; indexData[idxPtr++] = d;
+        }
+      }
+      const uvBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, uvData, gl.STATIC_DRAW);
+      const indexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indexData, gl.STATIC_DRAW);
+      if (aUvLoc >= 0) {
+        gl.enableVertexAttribArray(aUvLoc);
+        gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 0, 0);
+      }
+
+      const scratch = document.createElement('canvas');
+      const sctx = scratch.getContext('2d');
+      if (!sctx) {
+        loseContext();
+        return null;
+      }
+
+      const PAD = 28;
+      const COPIES = 3;
+      const totalCards = total * COPIES;
+      const AUTO_SPEED = reduceMotion ? 0 : 0.62;
+      const INTRO_DURATION = 1350;
+      const INTRO_BOOST = 36;
+
+      let width = 1;
+      let height = 1;
+      let dpr = 1;
+      let texW = 1;
+      let texH = 1;
+      let destroyed = false;
+      let inView = false;
+      let pageVisible = !document.hidden;
+      let running = false;
+      let rafId = 0;
+      let lastTime = performance.now();
+      let offset = 0;
+      let manualVelocity = 0;
+      let introActive = !reduceMotion;
+      let introStartTime = null;
+      let isDragging = false;
+      let isPaused = false;
+      let hoveredCardIdx = -1;
+      let activePointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let lastX = 0;
+      let dragDist = 0;
+      let lastVx = 0;
+      let suppressClickUntil = 0;
+      let lastCenterIdx = 0;
+      let tween = null;
+      let resizeRaf = 0;
+      let themeRaf = 0;
+      let resizeObserver = null;
+      let themeObserver = null;
+      let repaintRaf = 0;
+      const cards = [];
+      const dirtyEntries = new Set();
+      const metrics = {
+        cardW: 300, cardH: 249, gap: 14, stepX: 314, planeW: 356, planeH: 305,
+        stretch: 0.68, curveX: 15, chromatic: 0.0028, blur: 0.0054, isMobile: false,
+      };
+
+      const readTheme = () => {
+        const cs = getComputedStyle(doc);
+        const get = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+        const dark = doc.dataset.theme === 'dark';
+        return {
+          dark,
+          surface: get('--surface', dark ? '#121C2E' : '#FFFFFF'),
+          tint: get('--tint-2', dark ? '#16233A' : '#EFE7DA'),
+          line: get('--line', dark ? '#223049' : '#E8E0D4'),
+          ink: get('--ink', dark ? '#ECEFF4' : '#13202E'),
+          muted: get('--muted', dark ? '#9AA5B5' : '#55606C'),
+          brand: get('--brand', dark ? '#F2A54A' : '#E8952F'),
+          brandText: get('--brand-text', dark ? '#F2A54A' : '#A4560B'),
+          onBrand: get('--on-brand', dark ? '#0B1322' : '#13202E'),
+          fontHead: get('--font-head', 'sans-serif'),
+          fontBody: get('--font-body', 'sans-serif'),
+        };
+      };
+      const headWeight = lang === 'en' ? 600 : 700;
+      let theme = readTheme();
+
+      function computeMetrics() {
+        width = Math.max(1, stage.clientWidth || window.innerWidth || 1);
+        height = Math.max(1, stage.clientHeight || Math.round((window.innerWidth || 1) * 0.38) || 1);
+        const isMobile = width <= 767;
+        const stretch = isMobile ? 0.16 : 0.68;
+        let cardW = isMobile ? clamp(width * 0.64, 230, 300) : clamp(width * 0.285, 300, 440);
+        let cardH = cardW * (isMobile ? 0.84 : 0.83);
+        const maxCardH = height / (1 + stretch * 0.92);
+        if (cardH > maxCardH) {
+          cardH = maxCardH;
+          cardW = cardH / (isMobile ? 0.84 : 0.83);
+        }
+        const gap = isMobile ? clamp(width * 0.032, 12, 16) : clamp(width * 0.01, 14, 20);
+        metrics.cardW = Math.round(cardW);
+        metrics.cardH = Math.round(cardH);
+        metrics.gap = Math.round(gap);
+        metrics.stepX = metrics.cardW + metrics.gap;
+        metrics.planeW = metrics.cardW + PAD * 2;
+        metrics.planeH = metrics.cardH + PAD * 2;
+        metrics.stretch = stretch;
+        metrics.isMobile = isMobile;
+        metrics.curveX = isMobile ? 4 : 15;
+        metrics.chromatic = isMobile ? 0.0018 : 0.0028;
+        metrics.blur = isMobile ? 0.0036 : 0.0054;
+        texW = Math.round(clamp(metrics.planeW * 1.9, 560, 880));
+        texH = Math.max(1, Math.round((metrics.planeH * texW) / metrics.planeW));
+        if (scratch.width !== texW || scratch.height !== texH) {
+          scratch.width = texW;
+          scratch.height = texH;
+        }
+      }
+
+      const entries = items.map((item, i) => ({
+        index: i,
+        item,
+        texture: null,
+        image: null,
+        imageRequested: false,
+        imageReady: false,
+      }));
+
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.activeTexture(gl.TEXTURE0);
+      entries.forEach((entry) => {
+        const tex = gl.createTexture();
+        entry.texture = tex;
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+      });
+
+      function uploadEntry(entry) {
+        if (!entry.texture) return;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+      }
+      const paintAndUpload = (entry) => {
+        paintEntry(entry);
+        uploadEntry(entry);
+      };
+      const scheduleRepaint = (entry) => {
+        dirtyEntries.add(entry);
+        if (repaintRaf) return;
+        repaintRaf = requestAnimationFrame(() => {
+          repaintRaf = 0;
+          if (destroyed) {
+            dirtyEntries.clear();
+            return;
+          }
+          theme = readTheme();
+          const list = [...dirtyEntries];
+          dirtyEntries.clear();
+          list.forEach(paintAndUpload);
+        });
+      };
+      function repaintAll() {
+        if (destroyed) return;
+        if (repaintRaf) {
+          cancelAnimationFrame(repaintRaf);
+          repaintRaf = 0;
+        }
+        dirtyEntries.clear();
+        theme = readTheme();
+        entries.forEach(paintAndUpload);
+      }
+
+      computeMetrics();
+      theme = readTheme();
+      entries.forEach(paintAndUpload);
+
+      function paintEntry(entry) {
+        const c = sctx;
+        const w = metrics.cardW;
+        const h = metrics.cardH;
+        const pw = metrics.planeW;
+        const ph = metrics.planeH;
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, texW, texH);
+        c.scale(texW / pw, texH / ph);
+        c.direction = isRtl ? 'rtl' : 'ltr';
+
+        const x0 = PAD;
+        const y0 = PAD;
+        const radius = clamp(Math.round(w * 0.055), 14, 22);
+
+        // Card panel + soft shadow.
+        c.save();
+        c.shadowColor = theme.dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(19, 32, 46, 0.20)';
+        c.shadowBlur = 24;
+        c.shadowOffsetY = 8;
+        drawRoundedRect(c, x0, y0, w, h, radius);
+        c.fillStyle = theme.surface;
+        c.fill();
+        c.restore();
+
+        // Everything inside the card is clipped to its rounded outline.
+        c.save();
+        drawRoundedRect(c, x0, y0, w, h, radius);
+        c.clip();
+
+        const imgH = Math.round(h * 0.57);
+        const bodyY = y0 + imgH;
+        // Clip the cover-cropped photo to the image band so tall photos never spill into the copy.
+        c.save();
+        c.beginPath();
+        c.rect(x0, y0, w, imgH);
+        c.clip();
+        c.fillStyle = theme.tint;
+        c.fillRect(x0, y0, w, imgH);
+
+        if (entry.imageReady && entry.image && entry.image.naturalWidth > 0) {
+          const img = entry.image;
+          const imgAspect = img.naturalWidth / img.naturalHeight;
+          const boxAspect = w / imgH;
+          let dw;
+          let dh;
+          let dx;
+          let dy;
+          if (imgAspect > boxAspect) {
+            dh = imgH;
+            dw = imgH * imgAspect;
+            dx = x0 + (w - dw) * 0.5;
+            dy = y0;
+          } else {
+            dw = w;
+            dh = w / imgAspect;
+            dx = x0;
+            dy = y0 + (imgH - dh) * 0.5;
+          }
+          c.drawImage(img, dx, dy, dw, dh);
+        } else {
+          // Theme-aware placeholder artwork shown until the photo loads.
+          const bg = c.createLinearGradient(x0, y0, x0 + w, y0 + imgH);
+          bg.addColorStop(0, theme.tint);
+          bg.addColorStop(1, theme.surface);
+          c.fillStyle = bg;
+          c.fillRect(x0, y0, w, imgH);
+          c.save();
+          c.globalAlpha = theme.dark ? 0.34 : 0.5;
+          c.fillStyle = theme.brand;
+          const discX = isRtl ? x0 + w * 0.2 : x0 + w * 0.8;
+          const discY = y0 + imgH * 0.26;
+          const discR = Math.max(w, imgH) * 0.4;
+          c.beginPath();
+          c.arc(discX, discY, discR, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+          c.save();
+          c.globalAlpha = theme.dark ? 0.24 : 0.36;
+          c.strokeStyle = theme.brandText;
+          c.lineWidth = Math.max(1, w * 0.006);
+          for (let ring = 1; ring <= 3; ring++) {
+            c.beginPath();
+            c.arc(discX, discY, w * 0.12 * ring, 0, Math.PI * 2);
+            c.stroke();
+          }
+          c.restore();
+        }
+
+        c.restore();
+
+        const padX = clamp(Math.round(w * 0.062), 16, 24);
+        const innerW = w - padX * 2;
+
+        // Pill badge over the photo at the inline-end corner.
+        const badgeSize = clamp(Math.round(w * 0.037), 10.5, 14);
+        const badgePadX = Math.round(badgeSize * 0.85);
+        const badgeH = Math.round(badgeSize * 2.05);
+        c.font = `700 ${badgeSize}px ${theme.fontBody}`;
+        const badgeLabel = truncateText(c, entry.item.badge || '', Math.max(12, innerW - badgePadX * 2));
+        const badgeW = Math.min(innerW, Math.round(c.measureText(badgeLabel).width + badgePadX * 2));
+        const badgeX = isRtl ? x0 + padX : x0 + w - padX - badgeW;
+        const badgeY = y0 + imgH - Math.round(padX * 0.8) - badgeH;
+        drawRoundedRect(c, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+        c.fillStyle = theme.brand;
+        c.fill();
+        c.fillStyle = theme.onBrand;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(badgeLabel, badgeX + badgeW / 2, badgeY + badgeH / 2);
+
+        const padTop = clamp(Math.round(h * 0.052), 11, 18);
+        const padBottom = clamp(Math.round(h * 0.05), 11, 17);
+        const metaSize = clamp(Math.round(w * 0.0395), 11, 14.5);
+        const metaRowH = Math.round(metaSize * 1.5);
+        const metaY = y0 + h - padBottom - metaRowH / 2;
+        const titleSize = clamp(Math.round(w * 0.057), 15, 22);
+        const titleLineH = Math.round(titleSize * 1.4);
+        const titleSpace = (y0 + h - padBottom - metaRowH) - (bodyY + padTop);
+        const maxTitleLines = titleSpace >= titleLineH * 2 + 4 ? 2 : 1;
+
+        // Title (up to two lines, ellipsis on overflow).
+        c.font = `${headWeight} ${titleSize}px ${theme.fontHead}`;
+        c.fillStyle = theme.ink;
+        c.textAlign = isRtl ? 'right' : 'left';
+        const titleX = isRtl ? x0 + w - padX : x0 + padX;
+        const titleLines = wrapLines(c, entry.item.title || '', innerW, maxTitleLines);
+        let titleY = bodyY + padTop + titleLineH / 2;
+        titleLines.forEach((line) => {
+          c.fillText(line, titleX, titleY);
+          titleY += titleLineH;
+        });
+
+        // Meta row: stat at inline-start, CTA with a reading-direction arrow at inline-end.
+        const ctaSize = Math.max(10.5, metaSize * 0.92);
+        const ctaText = entry.item.cta || '';
+        const arrowLen = Math.round(ctaSize * 0.78);
+        const arrowGap = Math.round(ctaSize * 0.36);
+        c.font = `600 ${ctaSize}px ${theme.fontBody}`;
+        const ctaTextW = c.measureText(ctaText).width;
+        const ctaW = arrowLen + arrowGap + ctaTextW;
+        const maxStatW = Math.max(0, innerW - ctaW - metaSize * 0.9);
+        if (maxStatW > 8 && entry.item.stat) {
+          c.font = `700 ${metaSize}px ${theme.fontHead}`;
+          c.fillStyle = theme.brandText;
+          c.textAlign = isRtl ? 'right' : 'left';
+          c.fillText(truncateText(c, entry.item.stat, maxStatW), isRtl ? x0 + w - padX : x0 + padX, metaY);
+        }
+        c.font = `600 ${ctaSize}px ${theme.fontBody}`;
+        c.fillStyle = theme.muted;
+        c.textAlign = isRtl ? 'right' : 'left';
+        const arrowWidth = Math.max(1.1, metaSize * 0.105);
+        if (isRtl) {
+          c.fillText(ctaText, x0 + padX + ctaW, metaY);
+          drawArrow(c, x0 + padX + arrowLen / 2, metaY, -1, arrowLen, arrowWidth, theme.muted);
+        } else {
+          c.fillText(ctaText, x0 + w - padX - ctaW, metaY);
+          drawArrow(c, x0 + w - padX - arrowLen / 2, metaY, 1, arrowLen, arrowWidth, theme.muted);
+        }
+
+        c.restore();
+
+        drawRoundedRect(c, x0, y0, w, h, radius);
+        c.lineWidth = 1.25;
+        c.strokeStyle = theme.line;
+        c.stroke();
+        c.restore();
+      }
+
+      const getLoopSpan = () => totalCards * metrics.stepX;
+      const wrapX = (val, span) => (((val % span) + span) % span) - span * 0.5;
+      for (let i = 0; i < totalCards; i++) {
+        cards.push({ index: i, entryIndex: i % total, currentX: 0, hoverVal: 0, visible: false });
+      }
+      offset = getLoopSpan() * 0.5;
+      function refreshPositions() {
+        const span = getLoopSpan();
+        cards.forEach((card, i) => {
+          card.currentX = wrapX(spatial * i * metrics.stepX + offset, span);
+        });
+      }
+      refreshPositions();
+
+      function hitTestCard(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return -1;
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return -1;
+        const mx = (clientX - rect.left) - rect.width * 0.5;
+        const my = rect.height * 0.5 - (clientY - rect.top);
+        const nx = mx / Math.max(1, width * 0.5);
+        const ramp = smoothstep(0.14, 1.06, clamp(Math.abs(nx), 0, 1.35));
+        const edgeCurve = Math.pow(ramp, 1.55);
+        const stretchY = 1 + metrics.stretch * edgeCurve;
+        const halfHAtX = metrics.cardH * 0.5 * stretchY;
+        if (Math.abs(my) > halfHAtX) return -1;
+        const ny = clamp(my / Math.max(1, metrics.cardH * 0.5), -1.25, 1.25);
+        const flareX = Math.sign(nx) * metrics.curveX * (ny * ny) * edgeCurve;
+        const halfW = metrics.cardW * 0.5;
+        for (let i = 0; i < cards.length; i++) {
+          const cx = cards[i].currentX + flareX;
+          if (Math.abs(mx - cx) <= halfW) return i;
+        }
+        return -1;
+      }
+
+      function drawScene() {
+        if (destroyed) return;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+        if (aUvLoc >= 0) {
+          gl.enableVertexAttribArray(aUvLoc);
+          gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 0, 0);
+        }
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(loc.uMap, 0);
+        gl.uniform1f(loc.uPlaneW, metrics.planeW);
+        gl.uniform1f(loc.uPlaneH, metrics.planeH);
+        gl.uniform1f(loc.uViewportW, width);
+        gl.uniform1f(loc.uViewportH, height);
+        gl.uniform1f(loc.uCenterY, 0);
+        gl.uniform1f(loc.uCardHalfH, metrics.cardH * 0.5);
+        gl.uniform1f(loc.uStretch, metrics.stretch);
+        gl.uniform1f(loc.uStretchBoost, 1);
+        gl.uniform1f(loc.uCurveX, metrics.curveX);
+        gl.uniform1f(loc.uChromatic, metrics.chromatic);
+        gl.uniform1f(loc.uBlur, metrics.blur);
+        gl.uniform1f(loc.uEdgeFade, 0.30);
+        gl.uniform1f(loc.uOpacity, 1);
+
+        const maxAbsX = width * 0.5 + metrics.planeW * 1.15;
+        let hovered = -1;
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          card.visible = Math.abs(card.currentX) <= maxAbsX;
+          if (card.visible && i === hoveredCardIdx && !isDragging) hovered = i;
+        }
+        const drawCard = (card) => {
+          if (!card.visible) return;
+          const entry = entries[card.entryIndex];
+          gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+          gl.uniform1f(loc.uCardX, card.currentX);
+          gl.uniform1f(loc.uHover, card.hoverVal);
+          gl.drawElements(gl.TRIANGLES, SEG_X * SEG_Y * 6, gl.UNSIGNED_SHORT, 0);
+        };
+        for (let i = 0; i < cards.length; i++) {
+          if (i === hovered) continue;
+          drawCard(cards[i]);
+        }
+        if (hovered >= 0) drawCard(cards[hovered]);
+      }
+
+      function step(now) {
+        const dt = clamp((now - lastTime) / 16.6667, 0.25, 2.5);
+        lastTime = now;
+        const tweenWasActive = !!tween;
+        if (tween) {
+          const p = clamp((now - tween.start) / tween.duration, 0, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          offset = tween.from + (tween.to - tween.from) * eased;
+          if (p >= 1) {
+            offset = tween.to;
+            tween = null;
+          }
+        } else if (isDragging) {
+          introActive = false;
+        } else {
+          let introVel = 0;
+          if (introActive) {
+            if (introStartTime === null) introStartTime = now;
+            const elapsed = now - introStartTime;
+            if (elapsed >= INTRO_DURATION) {
+              introActive = false;
+            } else {
+              const p = clamp(elapsed / INTRO_DURATION, 0, 1);
+              introVel = INTRO_BOOST * Math.pow(1 - p, 3);
+            }
+          }
+          const baseMove = isPaused && !introActive ? 0 : AUTO_SPEED;
+          offset += (-spatial) * (baseMove + introVel) * dt + manualVelocity * dt;
+          manualVelocity *= Math.pow(0.91, dt);
+          if (Math.abs(manualVelocity) < 0.02) manualVelocity = 0;
+        }
+
+        const span = getLoopSpan();
+        let closestIdx = -1;
+        let closestDist = Infinity;
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          const x = wrapX(spatial * i * metrics.stepX + offset, span);
+          card.currentX = x;
+          const targetHover = (i === hoveredCardIdx && !isDragging) ? 1 : 0;
+          card.hoverVal += (targetHover - card.hoverVal) * Math.min(1, 0.16 * dt);
+          const absX = Math.abs(x);
+          if (absX < closestDist) {
+            closestDist = absX;
+            closestIdx = card.entryIndex;
+          }
+        }
+        if (!tweenWasActive && closestIdx !== -1 && closestIdx !== lastCenterIdx) {
+          lastCenterIdx = closestIdx;
+          applyUI(closestIdx, false);
+        }
+        drawScene();
+      }
+
+      function navigate(dir) {
+        introActive = false;
+        const base = lastCenterIdx >= 0 ? lastCenterIdx : 0;
+        const target = ((base + dir) % total + total) % total;
+        const span = getLoopSpan();
+        let bestCopy = -1;
+        let bestDist = Infinity;
+        let bestX = 0;
+        for (let i = 0; i < cards.length; i++) {
+          if (cards[i].entryIndex !== target) continue;
+          const x = wrapX(spatial * i * metrics.stepX + offset, span);
+          if (Math.abs(x) < bestDist) {
+            bestDist = Math.abs(x);
+            bestCopy = i;
+            bestX = x;
+          }
+        }
+        if (bestCopy === -1) return;
+        lastCenterIdx = target;
+        applyUI(target, true);
+        manualVelocity = 0;
+        tween = null;
+        if (reduceMotion) {
+          offset -= bestX;
+          refreshPositions();
+          drawScene();
+          return;
+        }
+        tween = { from: offset, to: offset - bestX, start: performance.now(), duration: 460 };
+        schedule();
+      }
+
+      function loadImages() {
+        if (destroyed) return;
+        entries.forEach((entry) => {
+          if (entry.imageRequested || !entry.item.image) return;
+          entry.imageRequested = true;
+          const img = new Image();
+          img.decoding = 'async';
+          img.onload = () => {
+            if (destroyed) return;
+            entry.image = img;
+            entry.imageReady = true;
+            scheduleRepaint(entry);
+          };
+          img.onerror = () => { entry.image = null; };
+          entry.image = img;
+          img.src = entry.item.image;
+        });
+      }
+
+      function resizeBuffers() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const bw = Math.max(1, Math.round(width * dpr));
+        const bh = Math.max(1, Math.round(height * dpr));
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
+        }
+      }
+
+      function applyResize() {
+        if (destroyed) return;
+        let centerCopy = -1;
+        let centerDist = Infinity;
+        const oldSpan = getLoopSpan();
+        if (cards.length && oldSpan > 0) {
+          cards.forEach((card, i) => {
+            const x = wrapX(spatial * i * metrics.stepX + offset, oldSpan);
+            if (Math.abs(x) < centerDist) {
+              centerDist = Math.abs(x);
+              centerCopy = i;
+            }
+          });
+        }
+        tween = null;
+        computeMetrics();
+        const newSpan = getLoopSpan();
+        if (centerCopy >= 0) {
+          offset = newSpan * 0.5 - spatial * centerCopy * metrics.stepX;
+        } else {
+          offset = newSpan * 0.5;
+        }
+        resizeBuffers();
+        refreshPositions();
+        repaintAll();
+        drawScene();
+      }
+      resizeBuffers();
+
+      function queueResize() {
+        if (destroyed || resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (destroyed) return;
+          const nw = Math.max(1, stage.clientWidth || window.innerWidth || 1);
+          const nh = Math.max(1, stage.clientHeight || Math.round((window.innerWidth || 1) * 0.38) || 1);
+          const nr = Math.min(window.devicePixelRatio || 1, 2);
+          if (nw === width && nh === height && nr === dpr) return;
+          applyResize();
+        });
+      }
+
+      const focusStage = () => {
+        try { stage.focus({ preventScroll: true }); } catch { stage.focus(); }
+      };
+      const onCanvasPointerDown = (e) => {
+        if (destroyed) return;
+        if (activePointerId !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        introActive = false;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        lastX = e.clientX;
+        startY = e.clientY;
+        dragDist = 0;
+        lastVx = 0;
+        manualVelocity = 0;
+        tween = null;
+        if (e.pointerType === 'mouse') {
+          isDragging = true;
+          canvas.classList.add('is-dragging');
+        }
+        focusStage();
+      };
+      const onWindowPointerMove = (e) => {
+        if (destroyed) return;
+        if (activePointerId !== null && e.pointerId === activePointerId) {
+          const dx = e.clientX - lastX;
+          const totalDx = e.clientX - startX;
+          const totalDy = e.clientY - startY;
+          if (!isDragging) {
+            if (Math.abs(totalDx) > 8 && Math.abs(totalDx) > Math.abs(totalDy)) {
+              isDragging = true;
+              tween = null;
+              canvas.classList.add('is-dragging');
+            } else if (Math.abs(totalDy) > 12 && Math.abs(totalDy) > Math.abs(totalDx)) {
+              activePointerId = null;
+              return;
+            } else {
+              return;
+            }
+          }
+          lastX = e.clientX;
+          dragDist += Math.abs(dx);
+          lastVx = dx;
+          offset += dx;
+          return;
+        }
+        if (e.pointerType === 'mouse') {
+          const hit = hitTestCard(e.clientX, e.clientY);
+          hoveredCardIdx = hit;
+          isPaused = hit !== -1;
+          canvas.classList.toggle('is-hovering', hit !== -1);
+        }
+      };
+      const endPointer = (e, cancelled) => {
+        if (activePointerId === null || e.pointerId !== activePointerId) return;
+        const wasClick = !cancelled && e.type === 'pointerup' && dragDist <= 6;
+        activePointerId = null;
+        if (isDragging) {
+          isDragging = false;
+          canvas.classList.remove('is-dragging');
+        }
+        if (cancelled) {
+          lastVx = 0;
+          return;
+        }
+        if (!wasClick) {
+          suppressClickUntil = Date.now() + 200;
+          manualVelocity = clamp(lastVx * 1.1, -45, 45);
+        } else if (Date.now() >= suppressClickUntil) {
+          const hit = hitTestCard(e.clientX, e.clientY);
+          if (hit !== -1) {
+            const idx = cards[hit].entryIndex;
+            focusStage();
+            applyUI(idx, false);
+            openIndex(idx);
+          }
+        }
+      };
+      const onPointerUp = (e) => endPointer(e, false);
+      const onPointerCancel = (e) => endPointer(e, true);
+      const onCanvasPointerLeave = () => {
+        hoveredCardIdx = -1;
+        isPaused = false;
+        canvas.classList.remove('is-hovering');
+      };
+      const onDragStart = (e) => e.preventDefault();
+      const addVelocity = (delta) => {
+        manualVelocity += delta * 0.15;
+        manualVelocity = clamp(manualVelocity, -52, 52);
+      };
+      const onWheel = (e) => {
+        if (destroyed) return;
+        if (e.ctrlKey) return;
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        introActive = false;
+        tween = null;
+        addVelocity(-spatial * e.deltaX * 1.25);
+      };
+
+      function frame(now) {
+        rafId = 0;
+        if (destroyed || !inView || !pageVisible) {
+          running = false;
+          return;
+        }
+        step(now);
+        if (!destroyed && inView && pageVisible) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          running = false;
+        }
+      }
+      function schedule() {
+        if (destroyed || !inView || !pageVisible) {
+          running = false;
+          return;
+        }
+        if (rafId) return;
+        if (!running) {
+          lastTime = performance.now();
+          running = true;
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+      function setInView(next) {
+        inView = !!next;
+        if (inView) schedule();
+      }
+      const onVisibilityChange = () => {
+        pageVisible = !document.hidden;
+        if (pageVisible) {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+          running = false;
+          lastTime = performance.now();
+          schedule();
+        }
+      };
+
+      themeObserver = new MutationObserver(() => {
+        if (destroyed || themeRaf) return;
+        themeRaf = requestAnimationFrame(() => {
+          themeRaf = 0;
+          if (destroyed) return;
+          repaintAll();
+        });
+      });
+      themeObserver.observe(doc, { attributes: true, attributeFilter: ['data-theme', 'lang', 'dir'] });
+      const onFontsDone = () => {
+        if (destroyed || themeRaf) return;
+        themeRaf = requestAnimationFrame(() => {
+          themeRaf = 0;
+          if (destroyed) return;
+          repaintAll();
+        });
+      };
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(onFontsDone, () => {});
+      }
+      if (document.fonts && document.fonts.addEventListener) {
+        document.fonts.addEventListener('loadingdone', onFontsDone);
+      }
+
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(queueResize);
+        resizeObserver.observe(stage);
+      }
+      window.addEventListener('resize', queueResize, { passive: true });
+      window.addEventListener('orientationchange', queueResize, { passive: true });
+      canvas.addEventListener('pointerdown', onCanvasPointerDown);
+      canvas.addEventListener('pointerleave', onCanvasPointerLeave, { passive: true });
+      canvas.addEventListener('dragstart', onDragStart);
+      window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+      window.addEventListener('pointerup', onPointerUp, { passive: true });
+      window.addEventListener('pointercancel', onPointerCancel, { passive: true });
+      stage.addEventListener('wheel', onWheel, { passive: false });
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      function dispose() {
+        if (destroyed) return;
+        destroyed = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        running = false;
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = 0;
+        if (repaintRaf) cancelAnimationFrame(repaintRaf);
+        repaintRaf = 0;
+        if (themeRaf) cancelAnimationFrame(themeRaf);
+        themeRaf = 0;
+        dirtyEntries.clear();
+        canvas.classList.remove('is-dragging', 'is-hovering');
+        canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+        canvas.removeEventListener('pointerleave', onCanvasPointerLeave);
+        canvas.removeEventListener('dragstart', onDragStart);
+        window.removeEventListener('pointermove', onWindowPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerCancel);
+        window.removeEventListener('resize', queueResize);
+        window.removeEventListener('orientationchange', queueResize);
+        stage.removeEventListener('wheel', onWheel);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (resizeObserver) resizeObserver.disconnect();
+        if (themeObserver) themeObserver.disconnect();
+        if (document.fonts && document.fonts.removeEventListener) {
+          document.fonts.removeEventListener('loadingdone', onFontsDone);
+        }
+        entries.forEach((entry) => {
+          if (entry.texture) {
+            try { gl.deleteTexture(entry.texture); } catch { /* ignore */ }
+            entry.texture = null;
+          }
+        });
+        try {
+          gl.deleteBuffer(uvBuffer);
+          gl.deleteBuffer(indexBuffer);
+          gl.deleteProgram(program);
+        } catch { /* context may already be lost */ }
+      }
+
+      return {
+        setInView,
+        loadImages,
+        navigate,
+        dispose,
+      };
+    }
+
+    let created = null;
+    try {
+      created = createWebglCarousel();
+    } catch (err) {
+      console.warn('Program showcase WebGL unavailable, using the DOM list:', err);
+      created = null;
+    }
+    if (created) {
+      renderer = created;
+      mode = 'webgl';
+      root.classList.add('is-webgl');
+      stage.setAttribute('tabindex', '0');
+
+      const teardownWebgl = () => {
+        if (showcaseIO) {
+          showcaseIO.disconnect();
+          showcaseIO = null;
+        }
+        if (renderer) {
+          try { renderer.dispose(); } catch { /* ignore */ }
+          renderer = null;
+        }
+        mode = 'fallback';
+        root.classList.remove('is-webgl');
+        stage.removeAttribute('tabindex');
+      };
+      const onContextLost = (e) => {
+        if (e) e.preventDefault();
+        if (mode !== 'webgl') return;
+        teardownWebgl();
+        applyUI(uiIndex, false);
+        requestAnimationFrame(() => {
+          if (mode === 'fallback') centerFallback(uiIndex, false);
+        });
+      };
+      canvas.addEventListener('webglcontextlost', onContextLost, false);
+
+      if ('IntersectionObserver' in window) {
+        showcaseIO = new IntersectionObserver((entries) => {
+          const hit = entries.some((entry) => entry.isIntersecting);
+          if (hit && renderer) renderer.loadImages();
+          if (renderer) renderer.setInView(hit);
+        }, { rootMargin: '300px 0px' });
+        showcaseIO.observe(stage);
+      } else {
+        renderer.loadImages();
+        renderer.setInView(true);
+      }
+    }
+  }
+
+  $$('[data-program-showcase]').forEach((root) => {
+    try {
+      initProgramShowcase(root);
+    } catch (err) {
+      console.warn('Program showcase unavailable, keeping the DOM list:', err);
+    }
+  });
+
 })();
