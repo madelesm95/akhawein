@@ -3,11 +3,12 @@ import { icon, img, sectionHead, button, accountDetails, verse, telHref, largest
 import { causeCard, mediaTile } from '../lib/cards.mjs';
 import { causeHeroSection } from '../lib/cause-hero.mjs';
 import { programShowcase } from '../lib/program-showcase.mjs';
+import { partnerMarquee } from '../lib/partner-marquee.mjs';
 import { site, ui } from '../content/site.mjs';
 import { causes } from '../content/causes.mjs';
 import { programs, pillars } from '../content/programs.mjs';
 import { gallery } from '../content/gallery.mjs';
-import { protocols, partnerLogos } from '../content/partners.mjs';
+import { protocols } from '../content/partners.mjs';
 import { findAccount } from '../content/accounts.mjs';
 import { intro } from '../content/about.mjs';
 import { stories } from '../content/stories.mjs';
@@ -190,12 +191,7 @@ ${programShowcase(ctx, programs, {
         <span class="link-arrow">${ctx.t(T.honorsCta)}${icon(ctx, 'arrow-right')}</span>
       </a>
     </div>
-    <div class="partners">
-      <h3 class="partners__title">${ctx.t(T.partnersTitle)}</h3>
-      <ul class="partners__list">
-        ${partnerLogos.map((p, i) => html`<li class="reveal" style="--reveal-delay: ${i * 50}ms" title="${p.name}">${img(ctx, p.logo, { alt: p.name, sizes: '160px' })}</li>`)}
-      </ul>
-    </div>
+    ${partnerMarquee(ctx, { title: T.partnersTitle, level: 3 })}
   </div>
 </section>
 

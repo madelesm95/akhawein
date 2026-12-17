@@ -802,50 +802,106 @@ main:focus { outline: none; }
 .honors-card__num { font-family: var(--font-head); font-weight: 700; font-size: 3rem; line-height: 1.1; color: #fff; }
 .honors-card__text { color: var(--on-navy-muted); }
 .honors-card .link-arrow { color: var(--brand); margin-top: 0.5rem; }
+/* ---------- Partners — success-partner logo strip ---------- */
 .partners { text-align: center; }
-.partners__title { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 1.5rem; }
+.partners__title { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 1.25rem; }
 :root[lang='en'] .partners__title { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; }
-.partners__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem; perspective: 1000px; }
-.partners__list li {
+.partners__stage {
+  --partners-gap: 1.1rem;
+  --partners-card-w: 160px;
+  --partners-card-h: 90px;
+  --partners-logo-h: 50px;
+}
+.partners__track { display: block; }
+.partners__set { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--partners-gap); }
+.partners__set--clone { display: none; }
+.partners__item {
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 154px;
-  height: 88px;
-  padding: 0.85rem 1.15rem;
+  width: var(--partners-card-w);
+  height: var(--partners-card-h);
+  padding: 0.8rem 1.15rem;
   border-radius: var(--radius);
   background: #ffffff;
   border: 1px solid rgba(232, 224, 212, 0.7);
   box-shadow: 0 6px 16px -4px rgba(19, 32, 46, 0.08), 0 2px 4px -1px rgba(19, 32, 46, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.25s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
 }
-[data-theme='dark'] .partners__list li {
+[data-theme='dark'] .partners__item {
   background: #fbf9f5;
   border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.55), 0 3px 6px -2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
-.partners__list li:hover {
-  transform: translateY(-5px) scale(1.03);
-  box-shadow: 0 20px 38px -10px rgba(19, 32, 46, 0.22), 0 8px 16px -4px rgba(19, 32, 46, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+.partners__item:hover {
+  transform: translateY(-4px);
   border-color: var(--brand);
+  box-shadow: 0 18px 34px -12px rgba(19, 32, 46, 0.22), 0 6px 14px -4px rgba(19, 32, 46, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
 }
-[data-theme='dark'] .partners__list li:hover {
-  box-shadow: 0 22px 42px -10px rgba(0, 0, 0, 0.75), 0 8px 18px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(242, 165, 74, 0.4);
+[data-theme='dark'] .partners__item:hover {
   border-color: var(--brand);
+  box-shadow: 0 20px 38px -10px rgba(0, 0, 0, 0.75), 0 8px 18px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(242, 165, 74, 0.4);
 }
-.partners__list img {
-  max-height: 52px;
+.partners__logo {
+  max-height: var(--partners-logo-h);
   width: auto;
+  max-width: 100%;
   object-fit: contain;
-  transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.06));
-  transform: translateZ(14px);
+  transition: transform 0.3s var(--ease), filter 0.3s var(--ease);
 }
-.partners__list li:hover img {
-  transform: translateZ(24px) scale(1.06);
+.partners__item:hover .partners__logo {
+  transform: scale(1.05);
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.14));
+}
+
+/* Marquee mode — enabled by site.js; without JS (or with reduced motion) the strip stays a static grid. */
+.partners.is-ready .partners__stage {
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-block: 0.85rem 1.2rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 0, #000 max(24px, 6%), #000 calc(100% - max(24px, 6%)), rgb(0 0 0 / 0) 100%);
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 0, #000 max(24px, 6%), #000 calc(100% - max(24px, 6%)), rgb(0 0 0 / 0) 100%);
+}
+.partners.is-ready .partners__stage:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: 20px; }
+.partners.is-ready .partners__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: partners-marquee-ltr var(--partners-duration, 60s) linear infinite;
+}
+[dir='rtl'] .partners.is-ready .partners__track { animation-name: partners-marquee-rtl; }
+.partners.is-ready .partners__set { flex-wrap: nowrap; justify-content: flex-start; padding-inline-end: var(--partners-gap); }
+.partners.is-ready .partners__set--clone { display: flex; }
+.partners.is-ready .partners__stage:hover .partners__track,
+.partners.is-ready .partners__stage:focus-within .partners__track,
+.partners.is-ready.is-paused .partners__track { animation-play-state: paused; }
+@keyframes partners-marquee-ltr {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(var(--partners-shift, 50%) * -1), 0, 0); }
+}
+@keyframes partners-marquee-rtl {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--partners-shift, 50%), 0, 0); }
+}
+@media (max-width: 767px) {
+  .partners__stage { --partners-gap: 0.85rem; --partners-card-w: 138px; --partners-card-h: 78px; --partners-logo-h: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .partners__item:hover { transform: none; }
+  .partners__item:hover .partners__logo { transform: none; }
+  .partners.is-ready .partners__stage { width: auto; margin-inline: 0; padding-block: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .partners.is-ready .partners__track { display: block; width: auto; will-change: auto; animation: none; }
+  .partners.is-ready .partners__set { flex-wrap: wrap; justify-content: center; padding-inline-end: 0; }
+  .partners.is-ready .partners__set--clone { display: none; }
+}
+@media print {
+  .partners.is-ready .partners__stage { width: auto; margin-inline: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .partners.is-ready .partners__track { display: block; width: auto; animation: none; }
+  .partners.is-ready .partners__set { flex-wrap: wrap; justify-content: center; padding-inline-end: 0; }
+  .partners.is-ready .partners__set--clone { display: none; }
 }
 
 /* ---------- CTA band ---------- */

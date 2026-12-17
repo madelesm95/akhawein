@@ -620,7 +620,7 @@
 
   /* 3D tilt on hover for cards — desktop pointers only, rAF-throttled */
   if (!reduceMotion && !window.matchMedia('(pointer: coarse)').matches) {
-    const tiltSelectors = '.cause-card, .program-card, .branch, .cert, .story-mini, .stat, .fact, .principle, .member, .story-step, .caf-card, .honors-card, .legal-card, .governance, .page-hero__figure, .hero__photo, .story__media, .partners__list li';
+    const tiltSelectors = '.cause-card, .program-card, .branch, .cert, .story-mini, .stat, .fact, .principle, .member, .story-step, .caf-card, .honors-card, .legal-card, .governance, .page-hero__figure, .hero__photo, .story__media';
     const tiltCards = $$(tiltSelectors);
     const maxTilt = 5;
     tiltCards.forEach((card) => {
@@ -1870,6 +1870,80 @@
     if ('ResizeObserver' in window && stickyTop) {
       new ResizeObserver(() => { syncHeight(); layout(); }).observe(stickyTop);
     }
+  }
+
+  /* ---------- Success-partners marquee: seamless logo strip (home + protocols) ---------- */
+  function initPartnersMarquee(root) {
+    const stage = $('[data-partners-stage]', root);
+    const track = $('[data-partners-track]', root);
+    if (!stage || !track) return;
+    const baseSet = $('[data-partners-set]', track);
+    if (!baseSet) return;
+    const SPEED = 44; // px per second — calm, readable pace
+    const MIN_DURATION = 30;
+    const MAX_DURATION = 120;
+    const clones = $$('[data-partners-set]', track).filter((set) => set !== baseSet);
+    let lastKey = '';
+
+    // Switch to marquee layout first so the set can be measured as one un-wrapped row.
+    root.classList.add('is-ready');
+
+    const sync = () => {
+      const setWidth = baseSet.getBoundingClientRect().width;
+      const stageWidth = stage.clientWidth;
+      if (setWidth < 2 || stageWidth < 2) return;
+      // One set must always remain off-screen so the loop never shows a gap.
+      const copies = Math.max(2, Math.ceil(stageWidth / setWidth) + 1);
+      const key = `${Math.round(setWidth)}:${copies}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      while (clones.length < copies - 1) {
+        const clone = baseSet.cloneNode(true);
+        clone.classList.add('partners__set--clone');
+        clone.setAttribute('aria-hidden', 'true');
+        $$('[title]', clone).forEach((el) => el.removeAttribute('title'));
+        $$('img', clone).forEach((im) => { im.alt = ''; });
+        track.appendChild(clone);
+        clones.push(clone);
+      }
+      while (clones.length > copies - 1) clones.pop().remove();
+      const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, setWidth / SPEED));
+      track.style.setProperty('--partners-shift', `${setWidth.toFixed(2)}px`);
+      track.style.setProperty('--partners-duration', `${duration.toFixed(1)}s`);
+    };
+
+    sync();
+
+    let resizeTimer = 0;
+    const scheduleSync = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(sync, 150);
+    };
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(scheduleSync);
+      ro.observe(stage);
+      ro.observe(baseSet);
+    } else {
+      window.addEventListener('resize', scheduleSync);
+    }
+
+    // Pause while the strip is off-screen to save battery and GPU work.
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        const hit = entries.some((entry) => entry.isIntersecting);
+        root.classList.toggle('is-paused', !hit);
+      }, { rootMargin: '120px 0px' });
+      io.observe(root);
+    }
+  }
+  if (!reduceMotion) {
+    $$('[data-partners-marquee]').forEach((root) => {
+      try {
+        initPartnersMarquee(root);
+      } catch (err) {
+        console.warn('Partners marquee unavailable, keeping the static logo grid:', err);
+      }
+    });
   }
 
   /* ---------- Program showcase (home): inverse-fisheye horizontal scroll list ---------- */

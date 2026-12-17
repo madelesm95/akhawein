@@ -1,6 +1,7 @@
 import { html } from '../lib/html.mjs';
 import { pageHero, icon, img, sectionHead, largestImage } from '../lib/components.mjs';
-import { protocols, partnerLogos } from '../content/partners.mjs';
+import { partnerMarquee } from '../lib/partner-marquee.mjs';
+import { protocols } from '../content/partners.mjs';
 import { ui } from '../content/site.mjs';
 
 const T = {
@@ -76,11 +77,8 @@ ${pageHero(ctx, {
   </div>
 </section>
 <section class="section section--tight">
-  <div class="container partners">
-    <h2 class="partners__title">${ctx.t(T.partnersTitle)}</h2>
-    <ul class="partners__list">
-      ${partnerLogos.map((p, i) => html`<li class="reveal" style="--reveal-delay: ${i * 50}ms" title="${p.name}">${img(ctx, p.logo, { alt: p.name, sizes: '160px' })}</li>`)}
-    </ul>
+  <div class="container">
+    ${partnerMarquee(ctx, { title: T.partnersTitle, level: 2 })}
   </div>
 </section>`;
   return { title: T.title, description: T.description, body };
