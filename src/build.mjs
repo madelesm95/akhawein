@@ -2,7 +2,7 @@
 // Usage: npm run build   (edit content in src/content/, never the generated .html files)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { transform as transformCss } from 'lightningcss';
-import { transformSync as transformJs } from 'esbuild';
+import { build as esbuildBuild, transformSync as transformJs } from 'esbuild';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,12 +26,28 @@ const adminJs = transformJs(await readFile(path.join(root, 'assets/js/admin.js')
 await writeFile(path.join(root, 'assets/css/site.min.css'), css);
 await writeFile(path.join(root, 'assets/js/site.min.js'), js);
 await writeFile(path.join(root, 'assets/js/admin.min.js'), adminJs);
+// React gallery carousel (components/ui) bundled to a self-contained IIFE.
+const carouselResult = await esbuildBuild({
+  entryPoints: [path.join(root, 'src/gallery-carousel.tsx')],
+  bundle: true,
+  write: false,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2017'],
+  minify: true,
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  outfile: path.join(root, 'assets/js/gallery-carousel.min.js'),
+  logLevel: 'warning',
+});
+const carouselJs = carouselResult.outputFiles[0].text;
+await writeFile(path.join(root, 'assets/js/gallery-carousel.min.js'), carouselJs);
 const verseFont = await readFile(path.join(root, 'src/data/fonts-verse.css'), 'utf8');
 const fonts = {
   ar: (await readFile(path.join(root, 'src/data/fonts-ar.css'), 'utf8')) + verseFont,
   en: (await readFile(path.join(root, 'src/data/fonts-en.css'), 'utf8')) + verseFont,
 };
-const assets = { css: hash(css), js: hash(js), adminJs: hash(adminJs), fonts };
+const assets = { css: hash(css), js: hash(js), adminJs: hash(adminJs), carouselJs: hash(carouselJs), fonts };
 const pages = {};
 for (const key of Object.keys(PAGES)) {
   pages[key] = (await import(`./pages/${key}.mjs`)).default;
@@ -80,4 +96,4 @@ ${urls}
 `);
 await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${site.origin}/sitemap.xml\n`);
 
-console.log(`build: ${count} pages written (css ${assets.css}, js ${assets.js})`);
+console.log(`build: ${count} pages written (css ${assets.css}, js ${assets.js}, carousel ${assets.carouselJs})`);

@@ -1,13 +1,13 @@
 import { html } from '../lib/html.mjs';
 import { icon, img, sectionHead, button, accountDetails, verse, telHref, largestImage } from '../lib/components.mjs';
-import { causeCard, mediaTile } from '../lib/cards.mjs';
+import { causeCard } from '../lib/cards.mjs';
 import { causeHeroSection } from '../lib/cause-hero.mjs';
 import { programShowcase } from '../lib/program-showcase.mjs';
 import { partnerMarquee } from '../lib/partner-marquee.mjs';
+import { galleryCarousel } from '../lib/gallery-carousel.mjs';
 import { site, ui } from '../content/site.mjs';
 import { causes } from '../content/causes.mjs';
 import { programs, pillars } from '../content/programs.mjs';
-import { gallery } from '../content/gallery.mjs';
 import { protocols } from '../content/partners.mjs';
 import { findAccount } from '../content/accounts.mjs';
 import { intro } from '../content/about.mjs';
@@ -74,14 +74,9 @@ const T = {
   generalAccount: { ar: 'الحساب العام · بنك مصر · فرع صلاح سالم', en: 'General account · Banque Misr · Salah Salem' },
 };
 
-export default function home(ctx) {
+export default function home(ctx, { assets } = {}) {
   const general = findAccount('general');
   const caf = protocols.find((p) => p.id === 'caf');
-  const featuredMedia = ['volunteers-walk', 'meals-prep', 'fayoum-honoring', 'orphan-tanoura', 'fayoum-graduates']
-    .map((id) => gallery.find((g) => g.image === id));
-  // The home mosaic features a field film (YouTube), so campaign films added to the
-  // media centre stay on the gallery page instead of taking over the homepage.
-  const video = gallery.find((g) => g.type === 'video' && !g.file) || gallery.find((g) => g.type === 'video');
   const receiptText = ctx.lang === 'ar' ? 'السلام عليكم، أرسل لكم إيصال تحويل تبرع لجمعية أخوين الخيرية' : 'Hello, I am sending the receipt for my donation to Akhawein Charity';
   const honorsCount = certificates.filter((c) => c.group !== 'memorial').length;
 
@@ -158,15 +153,15 @@ ${programShowcase(ctx, programs, {
   allHref: ctx.url('activities'),
 })}
 
-<section class="section section--tint" aria-labelledby="media-title">
-  <div class="container">
-    ${sectionHead(ctx, { eyebrow: T.mediaEyebrow, title: T.mediaTitle, id: 'media-title', action: button(ctx, { href: ctx.url('gallery'), label: T.allMedia, variant: 'secondary', iconEnd: 'arrow-right' }) })}
-    <div class="mosaic" data-lightbox-group>
-      ${mediaTile(ctx, video, { cls: 'mosaic__a', sizes: '(min-width: 1100px) 640px, 100vw', revealDelay: 0 })}
-      ${featuredMedia.map((m, i) => mediaTile(ctx, m, { cls: `mosaic__${'bcdef'[i]}`, sizes: '(min-width: 1100px) 320px, 50vw', revealDelay: (i + 1) * 70 }))}
-    </div>
-  </div>
-</section>
+${galleryCarousel(ctx, {
+  assets,
+  head: sectionHead(ctx, {
+    eyebrow: T.mediaEyebrow,
+    title: T.mediaTitle,
+    id: 'media-title',
+    action: button(ctx, { href: ctx.url('gallery'), label: T.allMedia, variant: 'secondary', iconEnd: 'arrow-right' }),
+  }),
+})}
 
 <section class="section" aria-labelledby="trust-title">
   <div class="container">
