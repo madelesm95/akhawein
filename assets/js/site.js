@@ -381,6 +381,43 @@
     scrollUpdates.push(onScroll);
   }
 
+  /* Measured sticky header height → CSS vars used by sticky sub-bars (stories index,
+     case media, legal cards). Keeps them flush under the header whether the
+     announcement bar is visible or hidden, at any breakpoint. */
+  const stickyTopWrap = $('.sticky-top-wrap');
+  const caseNav = $('.case-nav');
+  if (stickyTopWrap || caseNav) {
+    const root = document.documentElement;
+    let stickyRaf = 0;
+    const syncStickyOffsets = () => {
+      stickyRaf = 0;
+      // Keep sub-pixel precision: rounding up (80.67 → 81) leaves a hairline seam
+      // where page content peeks between the header and the sticky sub-bar.
+      if (stickyTopWrap) {
+        const headerH = stickyTopWrap.getBoundingClientRect().height;
+        if (headerH > 0) root.style.setProperty('--sticky-header-h', `${headerH.toFixed(2)}px`);
+      }
+      if (caseNav) {
+        const navH = caseNav.getBoundingClientRect().height;
+        if (navH > 0) root.style.setProperty('--case-nav-h', `${navH.toFixed(2)}px`);
+      }
+    };
+    const queueStickySync = () => {
+      if (document.hidden) { syncStickyOffsets(); return; }
+      if (!stickyRaf) stickyRaf = requestAnimationFrame(syncStickyOffsets);
+    };
+    syncStickyOffsets();
+    window.addEventListener('resize', queueStickySync, { passive: true });
+    if ('ResizeObserver' in window) {
+      const stickyRO = new ResizeObserver(queueStickySync);
+      if (stickyTopWrap) stickyRO.observe(stickyTopWrap);
+      if (caseNav) stickyRO.observe(caseNav);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(queueStickySync, queueStickySync);
+    }
+  }
+
   /* Back to top button with scroll-progress ring */
   const backToTop = $('.back-to-top');
   if (backToTop) {

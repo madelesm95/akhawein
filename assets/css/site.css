@@ -91,7 +91,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 96px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--sticky-header-h, 81px) + 1rem); }
 body {
   margin: 0;
   background: var(--bg);
@@ -396,10 +396,8 @@ main:focus { outline: none; }
 .site-header {
   position: relative;
   z-index: 50;
+  /* Solid page background so scrolled content never ghosts through the sticky header */
   background: var(--bg);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  backdrop-filter: saturate(160%) blur(14px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
@@ -956,7 +954,7 @@ main:focus { outline: none; }
 .story { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
 .story__text .section-title { margin-bottom: 1.5rem; }
 .story__text p { color: var(--ink-2); font-size: 1.08rem; }
-.legal-card { position: sticky; top: calc(110px + var(--announcement-bar-height)); padding: 1.75rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md); }
+.legal-card { position: sticky; top: calc(var(--sticky-header-h, 81px) + 1.75rem); padding: 1.75rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-md); }
 .legal-card h3 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.15rem; margin-bottom: 1.25rem; }
 .legal-card h3 .i { color: var(--brand-text); }
 .legal-card dl { display: grid; gap: 1rem; margin: 0; }
@@ -2101,7 +2099,10 @@ body.page-donations .wa-fab { display: none; }
 .stories-hero__count span { font-family: var(--font-head); font-size: 1.5rem; line-height: 1; color: var(--brand-text); }
 
 /* Case index */
-.case-nav { position: sticky; top: calc(80px + var(--announcement-bar-height)); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+/* Case index — sticks flush under the measured site header (see syncStickyOffsets in site.js).
+   The 1px overlap tucks the bar's top edge behind the opaque header so fractional
+   heights (zoom/DPR) can never leave a hairline seam showing page content. */
+.case-nav { position: sticky; top: calc(var(--sticky-header-h, 81px) - 1px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
 .case-nav__inner { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.7rem; }
 .case-nav__label { flex-shrink: 0; color: var(--muted); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.12em; }
 :root[lang='ar'] .case-nav__label { letter-spacing: 0.02em; }
@@ -2121,10 +2122,10 @@ body.page-donations .wa-fab { display: none; }
 .stories-list__count span { font-family: var(--font-head); font-size: clamp(2.5rem, 4vw, 3.4rem); line-height: 1; color: var(--brand-text); font-variant-numeric: tabular-nums; }
 
 .case-stack { display: grid; gap: clamp(3.5rem, 8vw, 6.5rem); }
-.case-story { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; scroll-margin-top: 72px; }
+.case-story { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; scroll-margin-top: calc(var(--sticky-header-h, 81px) + var(--case-nav-h, 63px) + 1rem); }
 .case-story:nth-child(even) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
 .case-story:nth-child(even) .case-story__media { order: 2; }
-.case-story__media { position: sticky; top: calc(150px + var(--announcement-bar-height)); }
+.case-story__media { position: sticky; top: calc(var(--sticky-header-h, 81px) + var(--case-nav-h, 63px) + 1.25rem); }
 .case-file { max-width: 430px; margin-inline: auto; margin-block: 0; }
 
 .case-file__tab {
@@ -2308,10 +2309,8 @@ body.page-donations .wa-fab { display: none; }
   .stories-hero__poster--c { bottom: 2%; }
   .stories-hero__count { bottom: -0.5rem; padding: 0.5rem 0.85rem; font-size: 0.78rem; }
   .stories-hero__count span { font-size: 1.25rem; }
-  .case-nav { top: 68px; }
   .case-nav a { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
   .case-nav a span { display: none; }
-  .case-story { scroll-margin-top: 52px; }
   .case-file figcaption { font-size: 0.74rem; }
   .case-facts { grid-template-columns: minmax(0, 1fr); }
   .case-facts > div:nth-child(odd) { padding-inline-end: 0; }
